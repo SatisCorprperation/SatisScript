@@ -1,0 +1,22 @@
+{
+  "name": "satisscript",
+  "version": "1.0.0",
+  "description": "SS Is a simple type based language for simplifying back and front end scripting",
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "tsx src/index.ts"
+  },
+  "keywords": [],
+  "author": "gtref",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
+    "typescript": "^7.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15"
+  }
+}
