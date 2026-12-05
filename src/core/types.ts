@@ -10,9 +10,12 @@ export enum TokType {
   IDENTIFIER = 'TOK_IDENTIFIER',
   NUMBER = 'TOK_NUMBER',
   STRING = 'TOK_STRING',
+  FSTRING_START = 'TOK_FSTRING_START',
+  FSTRING_END = 'TOK_FSTRING_END',
 
   // Keywords
   LET = 'TOK_LET',
+  CONST = 'TOK_CONST',
   IF = 'TOK_IF',
   ELSE = 'TOK_ELSE',
   PRINT = 'TOK_PRINT',
@@ -34,6 +37,7 @@ export enum TokType {
   RIGHT_PAREN = 'TOK_RIGHT_PAREN',
   COMMA = 'TOK_COMMA',
   SEMICOLON = 'TOK_SEMICOLON',
+  NZD = 'TOK_NZD',
 }
 
 export interface Token {

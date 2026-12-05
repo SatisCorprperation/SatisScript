@@ -7,11 +7,19 @@ export interface Program {
 
 export type Statement =
     | VariableDeclaration
+    | AssignmentStatement
     | PrintStatement
     | IfStatement;
 
 export interface VariableDeclaration {
     kind: 'VariableDeclaration';
+    name: string;
+    value: Expression;
+    mutable: boolean;
+}
+
+export interface AssignmentStatement {
+    kind: 'AssignmentStatement';
     name: string;
     value: Expression;
 }
@@ -31,8 +39,18 @@ export interface IfStatement {
 export type Expression =
     | NumberLiteral
     | StringLiteral
+    | InterpolatedString
     | Identifier
     | BinaryExpression;
+
+export interface InterpolatedString {
+    kind: 'InterpolatedString';
+    parts: InterpolatedStringPart[];
+}
+
+export type InterpolatedStringPart =
+    | { kind: 'TextPart'; value: string }
+    | { kind: 'VariablePart'; name: string };
 
 export interface NumberLiteral {
     kind: 'NumberLiteral';

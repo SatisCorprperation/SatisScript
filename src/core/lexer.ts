@@ -6,6 +6,7 @@ const keywords = new Map<string, TokType>([
     ['if', TokType.IF],
     ['else', TokType.ELSE],
     ['print', TokType.PRINT],
+    ['const', TokType.CONST],
 ]);
 
 export function tokenize(source: string) {
@@ -16,11 +17,83 @@ export function tokenize(source: string) {
         tokens.push({ kind, value });
     };
 
+    const tokenizeFString = () => {
+        const quote = source[index + 1]!;
+        const start = index;
+        index += 2;
+        add(TokType.FSTRING_START, source.slice(start, index));
+
+        let text = '';
+        const addText = () => {
+            if (text) {
+                add(TokType.STRING, text);
+                text = '';
+            }
+        };
+
+        while (index < source.length) {
+            const char = source[index]!;
+
+            if (char === quote) {
+                addText();
+                index++;
+                add(TokType.FSTRING_END, quote);
+                return;
+            }
+
+            if (char === '\\') {
+                text += char;
+                index++;
+                if (index >= source.length) {
+                    break;
+                }
+                text += source[index]!;
+                index++;
+                continue;
+            }
+
+            if (char === '$' && source[index + 1] === '{') {
+                addText();
+                add(TokType.NZD, '$');
+                index++;
+                add(TokType.LEFT_BRACE, source[index]!);
+                index++;
+
+                if (!/[A-Za-z_]/.test(source[index] ?? '')) {
+                    throw new Error(`Expected a variable name in interpolation at position ${index + 1}`);
+                }
+
+                const nameStart = index++;
+                while (/[A-Za-z0-9_]/.test(source[index] ?? '')) {
+                    index++;
+                }
+                add(TokType.IDENTIFIER, source.slice(nameStart, index));
+
+                if (source[index] !== '}') {
+                    throw new Error(`Expected '}' after interpolated variable at position ${index + 1}`);
+                }
+                add(TokType.RIGHT_BRACE, source[index]!);
+                index++;
+                continue;
+            }
+
+            text += char;
+            index++;
+        }
+
+        throw new Error(`Unterminated f-string starting at position ${start + 1}`);
+    };
+
     while (index < source.length) {
         const char = source[index]!;
 
         if (/\s/.test(char)) {
             index++;
+            continue;
+        }
+
+        if (char === 'f' && (source[index + 1] === '"' || source[index + 1] === "'")) {
+            tokenizeFString();
             continue;
         }
 
@@ -83,6 +156,7 @@ export function tokenize(source: string) {
             ')': TokType.RIGHT_PAREN,
             ',': TokType.COMMA,
             ';': TokType.SEMICOLON,
+            '$': TokType.NZD,
         };
 
         const kind = singleCharacterTokens[char];

@@ -60,23 +60,36 @@ export class Parser {
     private parseStatement(): Statement {
         switch (this.peek().kind) {
             case TokType.LET:
-                return this.parseVariableDeclaration();
+                return this.parseVariableDeclaration(TokType.LET);
+            case TokType.CONST:
+                return this.parseVariableDeclaration(TokType.CONST);
             case TokType.PRINT:
                 return this.parsePrint();
             case TokType.IF:
                 return this.parseIf();
+            case TokType.IDENTIFIER:
+                return this.parseAssignment();
             default:
                 throw this.error(`Expected a statement; found '${this.peek().value || this.peek().kind}'`);
         }
     }
 
-    private parseVariableDeclaration(): Statement {
-        this.consume(TokType.LET, "Expected 'let'");
+    private parseVariableDeclaration(kind: TokType.LET | TokType.CONST): Statement {
+        const keyword = kind === TokType.CONST ? 'const' : 'let';
+        this.consume(kind, `Expected '${keyword}'`);
         const name = this.consume(TokType.IDENTIFIER, 'Expected a variable name').value;
         this.consume(TokType.ASSIGN, "Expected '=' after variable name");
         const value = this.parseExpression();
         this.consume(TokType.SEMICOLON, "Expected ';' after variable declaration");
-        return { kind: 'VariableDeclaration', name, value };
+        return { kind: 'VariableDeclaration', name, value, mutable: kind === TokType.LET };
+    }
+
+    private parseAssignment(): Statement {
+        const name = this.consume(TokType.IDENTIFIER, 'Expected a variable name').value;
+        this.consume(TokType.ASSIGN, "Expected '=' after variable name");
+        const value = this.parseExpression();
+        this.consume(TokType.SEMICOLON, "Expected ';' after assignment");
+        return { kind: 'AssignmentStatement', name, value };
     }
 
     private parsePrint(): Statement {
@@ -181,6 +194,30 @@ export class Parser {
         if (this.match(TokType.STRING)) {
             const raw = this.tokens[this.current - 1]!.value;
             return { kind: 'StringLiteral', value: raw.slice(1, -1) };
+        }
+
+        if (this.match(TokType.FSTRING_START)) {
+            const parts: ({ kind: 'TextPart'; value: string } | { kind: 'VariablePart'; name: string })[] = [];
+
+            while (this.peek().kind !== TokType.FSTRING_END) {
+                if (this.peek().kind === TokType.EOF) {
+                    throw this.error("Expected closing quote for f-string");
+                }
+
+                if (this.match(TokType.STRING)) {
+                    parts.push({ kind: 'TextPart', value: this.tokens[this.current - 1]!.value });
+                    continue;
+                }
+
+                this.consume(TokType.NZD, "Expected f-string text or '${' interpolation");
+                this.consume(TokType.LEFT_BRACE, "Expected '{' after '$'");
+                const name = this.consume(TokType.IDENTIFIER, 'Expected a variable name in interpolation').value;
+                this.consume(TokType.RIGHT_BRACE, "Expected '}' after interpolated variable");
+                parts.push({ kind: 'VariablePart', name });
+            }
+
+            this.consume(TokType.FSTRING_END, 'Expected closing quote for f-string');
+            return { kind: 'InterpolatedString', parts };
         }
 
         if (this.match(TokType.IDENTIFIER)) {

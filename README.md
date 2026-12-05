@@ -7,7 +7,7 @@ SatisScript (SS) is a small, typed scripting language and interpreter written in
 ## Features
 
 - Number and string literals
-- Variables with block-scoped declarations
+- Block-scoped `let` and `const` declarations
 - Arithmetic: `+`, `-`, `*`, `/`
 - Comparisons: `<`, `>`, `==`
 - `if` / `else` blocks
@@ -55,14 +55,15 @@ Every variable declaration and print statement ends with a semicolon.
 
 ### Variables
 
-Declare variables with `let`:
+Declare variables with `let` or `const`. Both require an initial value. Reassign a `let` variable with an assignment statement:
 
 ```ss
 let name = "SatisScript";
-let count = 5;
+name = "SS";
+const count = 5;
 ```
 
-Variables are immutable. A name cannot be declared a second time in the same scope.
+`let` variables can be reassigned; `const` bindings cannot. Reassigning a constant or using an undefined variable produces a runtime error. A name cannot be declared a second time in the same scope, and declarations require an initial value.
 
 ### Printing
 
@@ -72,6 +73,16 @@ Pass an expression to `print`:
 print("Hello!");
 print(10 + 5);
 ```
+
+Use an `f`-string to interpolate variable values with `${name}`:
+
+```ss
+let name = "SatisScript";
+let version = 1;
+print(f"Welcome to ${name} v${version}!");
+```
+
+Interpolation currently supports variable names inside `${...}`. Referenced variables must be defined when the f-string is evaluated.
 
 ### Arithmetic
 

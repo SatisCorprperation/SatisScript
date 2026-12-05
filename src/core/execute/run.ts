@@ -3,8 +3,13 @@ import type { BinaryExpression, Expression, Program, Statement } from '../parser
 
 type RuntimeValue = number | string | boolean;
 
+interface Binding {
+    value: RuntimeValue;
+    mutable: boolean;
+}
+
 class Interpreter {
-    private readonly scopes: Map<string, RuntimeValue>[] = [new Map()];
+    private readonly scopes: Map<string, Binding>[] = [new Map()];
 
     constructor(
         private readonly write: (value: RuntimeValue) => void,
@@ -27,7 +32,14 @@ class Interpreter {
                 if (scope.has(statement.name)) {
                     throw new Error(`Variable '${statement.name}' is already declared in this scope`);
                 }
-                scope.set(statement.name, this.evaluate(statement.value));
+                scope.set(statement.name, {
+                    value: this.evaluate(statement.value),
+                    mutable: statement.mutable,
+                });
+                return;
+            }
+            case 'AssignmentStatement': {
+                this.assign(statement.name, this.evaluate(statement.value));
                 return;
             }
             case 'PrintStatement':
@@ -49,6 +61,20 @@ class Interpreter {
         }
     }
 
+    private assign(name: string, value: RuntimeValue): void {
+        for (let index = this.scopes.length - 1; index >= 0; index--) {
+            const binding = this.scopes[index]!.get(name);
+            if (binding) {
+                if (!binding.mutable) {
+                    throw new Error(`Cannot reassign constant '${name}'`);
+                }
+                binding.value = value;
+                return;
+            }
+        }
+        throw new Error(`Undefined variable '${name}'`);
+    }
+
     private executeBlock(statements: readonly Statement[]): void {
         this.scopes.push(new Map());
         try {
@@ -63,6 +89,13 @@ class Interpreter {
             case 'NumberLiteral':
             case 'StringLiteral':
                 return expression.value;
+            case 'InterpolatedString':
+                return expression.parts.map((part) => {
+                    if (part.kind === 'TextPart') {
+                        return part.value;
+                    }
+                    return String(this.lookup(part.name));
+                }).join('');
             case 'Identifier':
                 return this.lookup(expression.value);
             case 'BinaryExpression':
@@ -73,8 +106,9 @@ class Interpreter {
     private lookup(name: string): RuntimeValue {
         for (let index = this.scopes.length - 1; index >= 0; index--) {
             const scope = this.scopes[index]!;
-            if (scope.has(name)) {
-                return scope.get(name)!;
+            const binding = scope.get(name);
+            if (binding) {
+                return binding.value;
             }
         }
         throw new Error(`Undefined variable '${name}'`);
