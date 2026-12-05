@@ -1,0 +1,95 @@
+{
+  "scopeName": "source.satisscript",
+  "name": "SatisScript",
+  "patterns": [
+    { "include": "#fstrings" },
+    { "include": "#strings" },
+    { "include": "#keywords" },
+    { "include": "#numbers" },
+    { "include": "#functions" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "fstrings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.satisscript",
+          "begin": "f\u0022",
+          "beginCaptures": {
+            "0": { "name": "storage.type.string.satisscript" }
+          },
+          "end": "\u0022",
+          "patterns": [
+            { "include": "#interpolation" },
+            { "match": "\\\\.", "name": "constant.character.escape.satisscript" }
+          ]
+        },
+        {
+          "name": "string.quoted.single.satisscript",
+          "begin": "f'",
+          "beginCaptures": {
+            "0": { "name": "storage.type.string.satisscript" }
+          },
+          "end": "'",
+          "patterns": [
+            { "include": "#interpolation" },
+            { "match": "\\\\.", "name": "constant.character.escape.satisscript" }
+          ]
+        }
+      ]
+    },
+    "interpolation": {
+      "name": "meta.interpolation.satisscript",
+      "begin": "\\$\\{",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.interpolation.begin.satisscript" }
+      },
+      "endCaptures": {
+        "0": { "name": "punctuation.section.interpolation.end.satisscript" }
+      },
+      "patterns": [
+        { "match": "[A-Za-z_][A-Za-z0-9_]*", "name": "variable.other.satisscript" }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.satisscript",
+          "begin": "\u0022",
+          "end": "\u0022|$",
+          "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.satisscript" }]
+        },
+        {
+          "name": "string.quoted.single.satisscript",
+          "begin": "'",
+          "end": "'|$",
+          "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.satisscript" }]
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        { "match": "\\b(let|const)\\b", "name": "storage.type.satisscript" },
+        { "match": "\\b(if|else|for)\\b", "name": "keyword.control.satisscript" }
+      ]
+    },
+    "numbers": {
+      "match": "\\b\\d+(\\.\\d+)?\\b",
+      "name": "constant.numeric.satisscript"
+    },
+    "functions": {
+      "match": "\\b(print)\\b(?=\\s*\\()",
+      "name": "support.function.satisscript"
+    },
+    "operators": {
+      "match": "==|[+*/=<>-]",
+      "name": "keyword.operator.satisscript"
+    },
+    "punctuation": {
+      "match": "[{}(),;]",
+      "name": "punctuation.satisscript"
+    }
+  }
+}

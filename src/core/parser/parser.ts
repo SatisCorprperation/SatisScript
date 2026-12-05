@@ -67,6 +67,8 @@ export class Parser {
                 return this.parsePrint();
             case TokType.IF:
                 return this.parseIf();
+            case TokType.FOR:
+                return this.parseFor();
             case TokType.IDENTIFIER:
                 return this.parseAssignment();
             default:
@@ -112,6 +114,20 @@ export class Parser {
             condition,
             body,
             ...(elseBody ? { elseBody } : {}),
+        };
+    }
+
+    private parseFor(): Statement {
+        this.consume(TokType.FOR, "Expected 'for'");
+        this.consume(TokType.LEFT_PAREN, "Expected '(' after 'for'");
+        const condition = this.parseExpression();
+        this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
+        const body = this.parseBlock();
+
+        return {
+            kind: 'ForLoopStatment',
+            condition,
+            body,
         };
     }
 

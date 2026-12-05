@@ -58,6 +58,19 @@ class Interpreter {
                 }
                 return;
             }
+            case 'ForLoopStatment': {
+                while (true) {
+                    const condition = this.evaluate(statement.condition);
+                    if (typeof condition !== 'boolean') {
+                        throw new Error('For condition must evaluate to a boolean');
+                    }
+                    if (!condition) {
+                        break;
+                    }
+                    this.executeBlock(statement.body);
+                }
+                return;
+            }
         }
     }
 

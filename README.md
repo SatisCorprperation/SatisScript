@@ -11,6 +11,7 @@ SatisScript (SS) is a small, typed scripting language and interpreter written in
 - Arithmetic: `+`, `-`, `*`, `/`
 - Comparisons: `<`, `>`, `==`
 - `if` / `else` blocks
+- Condition-based `for` loops
 - A `print(...)` statement
 - A command-line runner for `.ss` source files
 
@@ -119,6 +120,21 @@ if (score > 5) {
     print("Try again");
 }
 ```
+
+### Loops
+
+Use a boolean condition in `for (...)`. The body repeats while the condition is true, so update any loop variables in the body to eventually make the condition false:
+
+```ss
+let i = 0;
+
+for (i < 5) {
+    print(i);
+    i = i + 1;
+}
+```
+
+This prints `0` through `4`. A condition such as `i > 4` is false when `i` starts at `0`, so that loop body won't run.
 
 ## Example
 

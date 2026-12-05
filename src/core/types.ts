@@ -19,6 +19,7 @@ export enum TokType {
   IF = 'TOK_IF',
   ELSE = 'TOK_ELSE',
   PRINT = 'TOK_PRINT',
+  FOR = 'TOK_FOR',
 
   // Operators
   ADD = 'TOK_ADD',

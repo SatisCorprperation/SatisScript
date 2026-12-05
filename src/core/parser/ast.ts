@@ -9,6 +9,7 @@ export type Statement =
     | VariableDeclaration
     | AssignmentStatement
     | PrintStatement
+    | ForLoopStatment
     | IfStatement;
 
 export interface VariableDeclaration {
@@ -34,6 +35,12 @@ export interface IfStatement {
     condition: Expression;
     body: Statement[];
     elseBody?: Statement[];
+}
+
+export interface ForLoopStatment {
+    kind: 'ForLoopStatment';
+    condition: Expression;
+    body: Statement[];
 }
 
 export type Expression =

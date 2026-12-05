@@ -7,6 +7,7 @@ const keywords = new Map<string, TokType>([
     ['else', TokType.ELSE],
     ['print', TokType.PRINT],
     ['const', TokType.CONST],
+    ['for', TokType.FOR],
 ]);
 
 export function tokenize(source: string) {
