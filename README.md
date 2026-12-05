@@ -1,0 +1,146 @@
+# SatisScript
+
+SatisScript (SS) is a small, typed scripting language and interpreter written in TypeScript. It is designed for simple scripts and uses familiar syntax for variables, printing values, arithmetic, comparisons, and conditionals.
+
+> SatisScript is an early-stage project. The language and CLI may change.
+
+## Features
+
+- Number and string literals
+- Variables with block-scoped declarations
+- Arithmetic: `+`, `-`, `*`, `/`
+- Comparisons: `<`, `>`, `==`
+- `if` / `else` blocks
+- A `print(...)` statement
+- A command-line runner for `.ss` source files
+
+## Requirements
+
+- [Node.js](https://nodejs.org/)
+- npm
+
+## Installation
+
+Clone the repository and install the dependencies:
+
+```powers
+git clone https://github.com/SatisCorprperation/SatisScript.git
+cd SatisScript
+npm install
+```
+
+## Running a script
+
+Use the package start script to run a `.ss` file:
+
+```powers
+npm start -- run sample.ss
+```
+
+The repository includes [sample.ss](./sample.ss). Running it prints `HI`:
+
+```text
+HI
+```
+
+You can also run another source file:
+
+```powers
+npm start -- run path/to/script.ss
+```
+
+## Language guide
+
+Every variable declaration and print statement ends with a semicolon.
+
+### Variables
+
+Declare variables with `let`:
+
+```ss
+let name = "SatisScript";
+let count = 5;
+```
+
+Variables are immutable. A name cannot be declared a second time in the same scope.
+
+### Printing
+
+Pass an expression to `print`:
+
+```ss
+print("Hello!");
+print(10 + 5);
+```
+
+### Arithmetic
+
+SatisScript supports standard numeric arithmetic and respects operator precedence:
+
+```ss
+let result = (10 + 5) * 2;
+print(result);
+```
+
+Division by zero and arithmetic on non-number values produce runtime errors.
+
+### Comparisons
+
+Use `<`, `>`, or `==` to compare values:
+
+```ss
+let smaller = 3 < 4;
+let equal = 10 == 10;
+```
+
+Equality uses strict value comparison.
+
+### Conditionals
+
+Conditions must evaluate to a boolean:
+
+```ss
+let score = 8;
+
+if (score > 5) {
+    print("Passed");
+} else {
+    print("Try again");
+}
+```
+
+## Example
+
+```ss
+let a = 5;
+
+if (a > 4) {
+    print("HI");
+} else {
+    print("SYKE");
+}
+```
+
+## Development
+
+Start the interpreter through the npm script:
+
+```powers
+npm start -- run sample.ss
+```
+
+The entry point is [src/index.ts](./src/index.ts). The implementation is split across:
+
+- [src/core/lexer.ts](./src/core/lexer.ts) - tokenizes source text
+- [src/core/parser/parser.ts](./src/core/parser/parser.ts) - builds the syntax tree
+- [src/core/parser/ast.ts](./src/core/parser/ast.ts) - defines AST types
+- [src/core/execute/run.ts](./src/core/execute/run.ts) - interprets and executes programs
+- [src/core/types.ts](./src/core/types.ts) - defines tokens and shared types
+
+## Contributing
+
+Bug reports and pull requests are welcome. Please follow the project's [Code of Conduct](./CODE_OF_CONDUCT.md).
+
+## License
+
+SatisScript is licensed under the [MIT License](./LICENSE).
