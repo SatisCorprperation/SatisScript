@@ -4,6 +4,7 @@
   "patterns": [
     { "include": "#fstrings" },
     { "include": "#strings" },
+    { "include": "#comments" },
     { "include": "#keywords" },
     { "include": "#numbers" },
     { "include": "#functions" },
@@ -11,6 +12,10 @@
     { "include": "#punctuation" }
   ],
   "repository": {
+    "comments": {
+      "name": "comment.line.number-sign.satisscript",
+      "match": "#.*$"
+    },
     "fstrings": {
       "patterns": [
         {

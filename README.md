@@ -13,6 +13,7 @@ SatisScript (SS) is a small, typed scripting language and interpreter written in
 - `if` / `else` blocks
 - Condition-based `for` loops
 - A `print(...)` statement
+- Single-line `#` comments
 - A command-line runner for `.ss` source files
 
 ## Requirements
@@ -53,6 +54,16 @@ npm start -- run path/to/script.ss
 ## Language guide
 
 Every variable declaration and print statement ends with a semicolon.
+
+### Comments
+
+Use `#` for a comment that continues to the end of the line:
+
+```ss
+# This is a comment
+let answer = 42; # Comments can also follow code
+print(answer);
+```
 
 ### Variables
 

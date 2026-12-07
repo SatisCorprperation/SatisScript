@@ -75,6 +75,12 @@ export function tokenize(source) {
             index++;
             continue;
         }
+        if (char === '#') {
+            while (index < source.length && source[index] !== '\n' && source[index] !== '\r') {
+                index++;
+            }
+            continue;
+        }
         if (char === 'f' && (source[index + 1] === '"' || source[index + 1] === "'")) {
             tokenizeFString();
             continue;

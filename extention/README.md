@@ -6,9 +6,9 @@ SatisScript project: [SatisCorprperation/SatisScript](https://github.com/SatisCo
 
 ## Install
 
-1. Download or build `satisscript-vscode-0.1.3.vsix`.
+1. Download or build `satisscript-vscode-0.1.4.vsix`.
 2. In VS Code, open the Command Palette with `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS).
-3. Run **Extensions: Install from VSIX...** and select the `.vsix` file.
+3. Run **Extensions: Install from VSIX...** and select `satisscript-vscode-0.1.4.vsix`.
 4. Open a `.ss` file. VS Code recognizes SatisScript files automatically.
 
 To build the VSIX from this folder, run `npm run package`. The generated package appears in this folder.

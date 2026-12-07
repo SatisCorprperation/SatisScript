@@ -1,8 +1,8 @@
 let i = 0;
 
-for (i < 5) {
+for (i < 2) {
     print(f"Number: ${i}");
     i = i + 1;
 }
 
-print(i);
+print(f"Final Number is ${i}");
