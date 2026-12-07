@@ -15,6 +15,7 @@ SatisScript (SS) is a small, typed scripting language and interpreter written in
 - A `print(...)` statement
 - Single-line `#` comments
 - A command-line runner for `.ss` source files
+- VS Code Extention [Located Here](https://marketplace.visualstudio.com/items?itemName=gtref.satisscript-vscode)
 
 ## Requirements
 
