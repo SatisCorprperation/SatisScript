@@ -1,47 +1,48 @@
 export type satisScriptSourceFile = {
-    path: string;
-    contents: string;
-    name: string;
-}
+  path: string;
+  contents: string;
+  name: string;
+};
 
 export enum TokType {
-  EOF = 'TOK_EOF',
+  EOF = "TOK_EOF",
 
-  IDENTIFIER = 'TOK_IDENTIFIER',
-  NUMBER = 'TOK_NUMBER',
-  STRING = 'TOK_STRING',
-  FSTRING_START = 'TOK_FSTRING_START',
-  FSTRING_END = 'TOK_FSTRING_END',
+  IDENTIFIER = "TOK_IDENTIFIER",
+  NUMBER = "TOK_NUMBER",
+  STRING = "TOK_STRING",
+  FSTRING_START = "TOK_FSTRING_START",
+  FSTRING_END = "TOK_FSTRING_END",
 
   // Keywords
-  LET = 'TOK_LET',
-  CONST = 'TOK_CONST',
-  IF = 'TOK_IF',
-  ELSE = 'TOK_ELSE',
-  PRINT = 'TOK_PRINT',
-  FOR = 'TOK_FOR',
-
+  LET = "TOK_LET",
+  CONST = "TOK_CONST",
+  IF = "TOK_IF",
+  ELSE = "TOK_ELSE",
+  PRINT = "TOK_PRINT",
+  FOR = "TOK_FOR",
+  TRUE = "TOK_TRUE",
+  FALSE = "TOK_FALSE",
   // Operators
-  ADD = 'TOK_ADD',
-  SUBTRACT = 'TOK_SUBTRACT',
-  MULTIPLY = 'TOK_MULTIPLY',
-  DIVIDE = 'TOK_DIVIDE',
-  ASSIGN = 'TOK_ASSIGN',
-  EQUALS = 'TOK_EQUALS',
-  LESS_THAN = 'TOK_LESS_THAN',
-  GREATER_THAN = 'TOK_GREATER_THAN',
+  ADD = "TOK_ADD",
+  SUBTRACT = "TOK_SUBTRACT",
+  MULTIPLY = "TOK_MULTIPLY",
+  DIVIDE = "TOK_DIVIDE",
+  ASSIGN = "TOK_ASSIGN",
+  EQUALS = "TOK_EQUALS",
+  LESS_THAN = "TOK_LESS_THAN",
+  GREATER_THAN = "TOK_GREATER_THAN",
 
   // Punctuation
-  LEFT_BRACE = 'TOK_LEFT_BRACE',
-  RIGHT_BRACE = 'TOK_RIGHT_BRACE',
-  LEFT_PAREN = 'TOK_LEFT_PAREN',
-  RIGHT_PAREN = 'TOK_RIGHT_PAREN',
-  COMMA = 'TOK_COMMA',
-  SEMICOLON = 'TOK_SEMICOLON',
-  NZD = 'TOK_NZD',
+  LEFT_BRACE = "TOK_LEFT_BRACE",
+  RIGHT_BRACE = "TOK_RIGHT_BRACE",
+  LEFT_PAREN = "TOK_LEFT_PAREN",
+  RIGHT_PAREN = "TOK_RIGHT_PAREN",
+  COMMA = "TOK_COMMA",
+  SEMICOLON = "TOK_SEMICOLON",
+  NZD = "TOK_NZD",
 }
 
 export interface Token {
-    kind: TokType;
-    value: string;
+  kind: TokType;
+  value: string;
 }
