@@ -8,6 +8,7 @@ SatisScript (SS) is a small, typed scripting language and interpreter written in
 
 - Number and string literals
 - Block-scoped `let` and `const` declarations
+- Boolean literals (`true` and `false`)
 - Arithmetic: `+`, `-`, `*`, `/`
 - Comparisons: `<`, `>`, `==`
 - `if` / `else` blocks
@@ -77,6 +78,37 @@ const count = 5;
 ```
 
 `let` variables can be reassigned; `const` bindings cannot. Reassigning a constant or using an undefined variable produces a runtime error. A name cannot be declared a second time in the same scope, and declarations require an initial value.
+
+### Booleans
+
+SatisScript supports boolean literals using `true` and `false`. Boolean values can be assigned to variables, printed, and used in conditional statements.
+
+```ss
+let isReady = true;
+let isFinished = false;
+
+print(isReady);
+print(isFinished);
+```
+
+Boolean values can also be used directly in conditions:
+
+```ss
+let isActive = true;
+
+if (isActive) {
+    print("Active");
+} else {
+    print("Inactive");
+}
+```
+
+Boolean values are also produced by comparison expressions:
+
+```ss
+let result = 10 > 5;
+print(result);
+```
 
 ### Printing
 

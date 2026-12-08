@@ -1,182 +1,197 @@
-import { TokType } from './types.ts';
-import type { Token } from './types.ts';
+import { TokType } from "./types.ts";
+import type { Token } from "./types.ts";
 
 const keywords = new Map<string, TokType>([
-    ['let', TokType.LET],
-    ['if', TokType.IF],
-    ['else', TokType.ELSE],
-    ['print', TokType.PRINT],
-    ['const', TokType.CONST],
-    ['for', TokType.FOR],
+  ["let", TokType.LET],
+  ["if", TokType.IF],
+  ["else", TokType.ELSE],
+  ["print", TokType.PRINT],
+  ["const", TokType.CONST],
+  ["for", TokType.FOR],
+  ["true", TokType.TRUE],
+  ["false", TokType.FALSE],
 ]);
 
 export function tokenize(source: string) {
-    const tokens: Token[] = [];
-    let index = 0;
+  const tokens: Token[] = [];
+  let index = 0;
 
-    const add = (kind: TokType, value: string) => {
-        tokens.push({ kind, value });
-    };
+  const add = (kind: TokType, value: string) => {
+    tokens.push({ kind, value });
+  };
 
-    const tokenizeFString = () => {
-        const quote = source[index + 1]!;
-        const start = index;
-        index += 2;
-        add(TokType.FSTRING_START, source.slice(start, index));
+  const tokenizeFString = () => {
+    const quote = source[index + 1]!;
+    const start = index;
+    index += 2;
+    add(TokType.FSTRING_START, source.slice(start, index));
 
-        let text = '';
-        const addText = () => {
-            if (text) {
-                add(TokType.STRING, text);
-                text = '';
-            }
-        };
-
-        while (index < source.length) {
-            const char = source[index]!;
-
-            if (char === quote) {
-                addText();
-                index++;
-                add(TokType.FSTRING_END, quote);
-                return;
-            }
-
-            if (char === '\\') {
-                text += char;
-                index++;
-                if (index >= source.length) {
-                    break;
-                }
-                text += source[index]!;
-                index++;
-                continue;
-            }
-
-            if (char === '$' && source[index + 1] === '{') {
-                addText();
-                add(TokType.NZD, '$');
-                index++;
-                add(TokType.LEFT_BRACE, source[index]!);
-                index++;
-
-                if (!/[A-Za-z_]/.test(source[index] ?? '')) {
-                    throw new Error(`Expected a variable name in interpolation at position ${index + 1}`);
-                }
-
-                const nameStart = index++;
-                while (/[A-Za-z0-9_]/.test(source[index] ?? '')) {
-                    index++;
-                }
-                add(TokType.IDENTIFIER, source.slice(nameStart, index));
-
-                if (source[index] !== '}') {
-                    throw new Error(`Expected '}' after interpolated variable at position ${index + 1}`);
-                }
-                add(TokType.RIGHT_BRACE, source[index]!);
-                index++;
-                continue;
-            }
-
-            text += char;
-            index++;
-        }
-
-        throw new Error(`Unterminated f-string starting at position ${start + 1}`);
+    let text = "";
+    const addText = () => {
+      if (text) {
+        add(TokType.STRING, text);
+        text = "";
+      }
     };
 
     while (index < source.length) {
-        const char = source[index]!;
+      const char = source[index]!;
 
-        if (/\s/.test(char)) {
-            index++;
-            continue;
+      if (char === quote) {
+        addText();
+        index++;
+        add(TokType.FSTRING_END, quote);
+        return;
+      }
+
+      if (char === "\\") {
+        text += char;
+        index++;
+        if (index >= source.length) {
+          break;
+        }
+        text += source[index]!;
+        index++;
+        continue;
+      }
+
+      if (char === "$" && source[index + 1] === "{") {
+        addText();
+        add(TokType.NZD, "$");
+        index++;
+        add(TokType.LEFT_BRACE, source[index]!);
+        index++;
+
+        if (!/[A-Za-z_]/.test(source[index] ?? "")) {
+          throw new Error(
+            `Expected a variable name in interpolation at position ${index + 1}`,
+          );
         }
 
-        if (char === '#') {
-            while (index < source.length && source[index] !== '\n' && source[index] !== '\r') {
-                index++;
-            }
-            continue;
+        const nameStart = index++;
+        while (/[A-Za-z0-9_]/.test(source[index] ?? "")) {
+          index++;
         }
+        add(TokType.IDENTIFIER, source.slice(nameStart, index));
 
-        if (char === 'f' && (source[index + 1] === '"' || source[index + 1] === "'")) {
-            tokenizeFString();
-            continue;
+        if (source[index] !== "}") {
+          throw new Error(
+            `Expected '}' after interpolated variable at position ${index + 1}`,
+          );
         }
+        add(TokType.RIGHT_BRACE, source[index]!);
+        index++;
+        continue;
+      }
 
-        if (/[A-Za-z_]/.test(char)) {
-            const start = index++;
-            while (/[A-Za-z0-9_]/.test(source[index] ?? '')) index++;
-            const value = source.slice(start, index);
-            add(keywords.get(value) ?? TokType.IDENTIFIER, value);
-            continue;
-        }
-
-        if (/\d/.test(char)) {
-            const start = index++;
-            while (/\d/.test(source[index] ?? '')) index++;
-
-            if (source[index] === '.' && /\d/.test(source[index + 1] ?? '')) {
-                index++;
-                while (/\d/.test(source[index] ?? '')) index++;
-            }
-
-            add(TokType.NUMBER, source.slice(start, index));
-            continue;
-        }
-
-        if (char === '"' || char === "'") {
-            const quote = char;
-            const start = index++;
-
-            while (index < source.length && source[index] !== quote) {
-                if (source[index] === '\\') index++; // Skip an escaped character
-                index++;
-            }
-
-            if (source[index] !== quote) {
-                throw new Error(`Unterminated string starting at position ${start + 1}`);
-            }
-
-            index++;
-            add(TokType.STRING, source.slice(start, index));
-            continue;
-        }
-
-        if (char === '=' && source[index + 1] === '=') {
-            add(TokType.EQUALS, '==');
-            index += 2;
-            continue;
-        }
-
-        const singleCharacterTokens: Partial<Record<string, TokType>> = {
-            '+': TokType.ADD,
-            '-': TokType.SUBTRACT,
-            '*': TokType.MULTIPLY,
-            '/': TokType.DIVIDE,
-            '=': TokType.ASSIGN,
-            '<': TokType.LESS_THAN,
-            '>': TokType.GREATER_THAN,
-            '{': TokType.LEFT_BRACE,
-            '}': TokType.RIGHT_BRACE,
-            '(': TokType.LEFT_PAREN,
-            ')': TokType.RIGHT_PAREN,
-            ',': TokType.COMMA,
-            ';': TokType.SEMICOLON,
-            '$': TokType.NZD,
-        };
-
-        const kind = singleCharacterTokens[char];
-        if (kind) {
-            add(kind, char);
-            index++;
-            continue;
-        }
-
-        throw new Error(`Unexpected character '${char}' at position ${index + 1}`);
+      text += char;
+      index++;
     }
 
-    add(TokType.EOF, '');
-    return tokens;
+    throw new Error(`Unterminated f-string starting at position ${start + 1}`);
+  };
+
+  while (index < source.length) {
+    const char = source[index]!;
+
+    if (/\s/.test(char)) {
+      index++;
+      continue;
+    }
+
+    if (char === "#") {
+      while (
+        index < source.length &&
+        source[index] !== "\n" &&
+        source[index] !== "\r"
+      ) {
+        index++;
+      }
+      continue;
+    }
+
+    if (
+      char === "f" &&
+      (source[index + 1] === '"' || source[index + 1] === "'")
+    ) {
+      tokenizeFString();
+      continue;
+    }
+
+    if (/[A-Za-z_]/.test(char)) {
+      const start = index++;
+      while (/[A-Za-z0-9_]/.test(source[index] ?? "")) index++;
+      const value = source.slice(start, index);
+      add(keywords.get(value) ?? TokType.IDENTIFIER, value);
+      continue;
+    }
+
+    if (/\d/.test(char)) {
+      const start = index++;
+      while (/\d/.test(source[index] ?? "")) index++;
+
+      if (source[index] === "." && /\d/.test(source[index + 1] ?? "")) {
+        index++;
+        while (/\d/.test(source[index] ?? "")) index++;
+      }
+
+      add(TokType.NUMBER, source.slice(start, index));
+      continue;
+    }
+
+    if (char === '"' || char === "'") {
+      const quote = char;
+      const start = index++;
+
+      while (index < source.length && source[index] !== quote) {
+        if (source[index] === "\\") index++; // Skip an escaped character
+        index++;
+      }
+
+      if (source[index] !== quote) {
+        throw new Error(
+          `Unterminated string starting at position ${start + 1}`,
+        );
+      }
+
+      index++;
+      add(TokType.STRING, source.slice(start, index));
+      continue;
+    }
+
+    if (char === "=" && source[index + 1] === "=") {
+      add(TokType.EQUALS, "==");
+      index += 2;
+      continue;
+    }
+
+    const singleCharacterTokens: Partial<Record<string, TokType>> = {
+      "+": TokType.ADD,
+      "-": TokType.SUBTRACT,
+      "*": TokType.MULTIPLY,
+      "/": TokType.DIVIDE,
+      "=": TokType.ASSIGN,
+      "<": TokType.LESS_THAN,
+      ">": TokType.GREATER_THAN,
+      "{": TokType.LEFT_BRACE,
+      "}": TokType.RIGHT_BRACE,
+      "(": TokType.LEFT_PAREN,
+      ")": TokType.RIGHT_PAREN,
+      ",": TokType.COMMA,
+      ";": TokType.SEMICOLON,
+      $: TokType.NZD,
+    };
+
+    const kind = singleCharacterTokens[char];
+    if (kind) {
+      add(kind, char);
+      index++;
+      continue;
+    }
+
+    throw new Error(`Unexpected character '${char}' at position ${index + 1}`);
+  }
+
+  add(TokType.EOF, "");
+  return tokens;
 }

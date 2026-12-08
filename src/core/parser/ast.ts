@@ -1,82 +1,85 @@
-import type { TokType } from '../types.ts';
+import type { TokType } from "../types.ts";
 
 export interface Program {
-    kind: 'Program';
-    body: Statement[];
+  kind: "Program";
+  body: Statement[];
 }
 
 export type Statement =
-    | VariableDeclaration
-    | AssignmentStatement
-    | PrintStatement
-    | ForLoopStatment
-    | IfStatement;
+  | VariableDeclaration
+  | AssignmentStatement
+  | PrintStatement
+  | ForLoopStatment
+  | IfStatement;
 
 export interface VariableDeclaration {
-    kind: 'VariableDeclaration';
-    name: string;
-    value: Expression;
-    mutable: boolean;
+  kind: "VariableDeclaration";
+  name: string;
+  value: Expression;
+  mutable: boolean;
 }
 
 export interface AssignmentStatement {
-    kind: 'AssignmentStatement';
-    name: string;
-    value: Expression;
+  kind: "AssignmentStatement";
+  name: string;
+  value: Expression;
 }
 
 export interface PrintStatement {
-    kind: 'PrintStatement';
-    value: Expression;
+  kind: "PrintStatement";
+  value: Expression;
 }
 
 export interface IfStatement {
-    kind: 'IfStatement';
-    condition: Expression;
-    body: Statement[];
-    elseBody?: Statement[];
+  kind: "IfStatement";
+  condition: Expression;
+  body: Statement[];
+  elseBody?: Statement[];
 }
 
 export interface ForLoopStatment {
-    kind: 'ForLoopStatment';
-    condition: Expression;
-    body: Statement[];
+  kind: "ForLoopStatment";
+  condition: Expression;
+  body: Statement[];
 }
-
+export interface BooleanLiteral {
+  kind: "BooleanLiteral";
+  value: boolean;
+}
 export type Expression =
-    | NumberLiteral
-    | StringLiteral
-    | InterpolatedString
-    | Identifier
-    | BinaryExpression;
+  | NumberLiteral
+  | StringLiteral
+  | InterpolatedString
+  | Identifier
+  | BinaryExpression
+  | BooleanLiteral;
 
 export interface InterpolatedString {
-    kind: 'InterpolatedString';
-    parts: InterpolatedStringPart[];
+  kind: "InterpolatedString";
+  parts: InterpolatedStringPart[];
 }
 
 export type InterpolatedStringPart =
-    | { kind: 'TextPart'; value: string }
-    | { kind: 'VariablePart'; name: string };
+  { kind: "TextPart"; value: string } | { kind: "VariablePart"; name: string };
 
 export interface NumberLiteral {
-    kind: 'NumberLiteral';
-    value: number;
+  kind: "NumberLiteral";
+  value: number;
 }
 
 export interface StringLiteral {
-    kind: 'StringLiteral';
-    value: string;
+  kind: "StringLiteral";
+  value: string;
 }
 
 export interface Identifier {
-    kind: 'Identifier';
-    value: string;
+  kind: "Identifier";
+  value: string;
 }
 
 export interface BinaryExpression {
-    kind: 'BinaryExpression';
-    operator: TokType;
-    left: Expression;
-    right: Expression;
+  kind: "BinaryExpression";
+  operator: TokType;
+  left: Expression;
+  right: Expression;
 }

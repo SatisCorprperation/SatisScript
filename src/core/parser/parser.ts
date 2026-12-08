@@ -1,255 +1,325 @@
-import { TokType } from '../types.ts';
-import type { Token } from '../types.ts';
-import type { Expression, Program, Statement } from './ast.ts';
+import { TokType } from "../types.ts";
+import type { Token } from "../types.ts";
+import type { Expression, Program, Statement } from "./ast.ts";
 
 export class Parser {
-    private current = 0;
+  private current = 0;
 
-    constructor(private readonly tokens: readonly Token[]) {
-        if (tokens.length === 0 || tokens[tokens.length - 1]?.kind !== TokType.EOF) {
-            throw new Error('Parser requires tokens ending with TOK_EOF');
-        }
+  constructor(private readonly tokens: readonly Token[]) {
+    if (
+      tokens.length === 0 ||
+      tokens[tokens.length - 1]?.kind !== TokType.EOF
+    ) {
+      throw new Error("Parser requires tokens ending with TOK_EOF");
+    }
+  }
+
+  private peek(): Token {
+    const token = this.tokens[this.current];
+    if (!token) {
+      throw new Error("Unexpected end of token stream");
+    }
+    return token;
+  }
+
+  private advance(): Token {
+    const token = this.peek();
+    if (token.kind !== TokType.EOF) {
+      this.current++;
+    }
+    return token;
+  }
+
+  private match(...kinds: TokType[]): boolean {
+    if (!kinds.includes(this.peek().kind)) {
+      return false;
+    }
+    this.advance();
+    return true;
+  }
+
+  private consume(kind: TokType, message: string): Token {
+    const token = this.peek();
+    if (token.kind !== kind) {
+      throw this.error(`${message}; found '${token.value || token.kind}'`);
+    }
+    return this.advance();
+  }
+
+  private error(message: string): Error {
+    return new Error(`Parse error at token ${this.current}: ${message}`);
+  }
+
+  parse(): Program {
+    const body: Statement[] = [];
+
+    while (this.peek().kind !== TokType.EOF) {
+      body.push(this.parseStatement());
     }
 
-    private peek(): Token {
-        const token = this.tokens[this.current];
-        if (!token) {
-            throw new Error('Unexpected end of token stream');
-        }
-        return token;
+    return { kind: "Program", body };
+  }
+
+  private parseStatement(): Statement {
+    switch (this.peek().kind) {
+      case TokType.LET:
+        return this.parseVariableDeclaration(TokType.LET);
+      case TokType.CONST:
+        return this.parseVariableDeclaration(TokType.CONST);
+      case TokType.PRINT:
+        return this.parsePrint();
+      case TokType.IF:
+        return this.parseIf();
+      case TokType.FOR:
+        return this.parseFor();
+      case TokType.IDENTIFIER:
+        return this.parseAssignment();
+      default:
+        throw this.error(
+          `Expected a statement; found '${this.peek().value || this.peek().kind}'`,
+        );
+    }
+  }
+
+  private parseVariableDeclaration(
+    kind: TokType.LET | TokType.CONST,
+  ): Statement {
+    const keyword = kind === TokType.CONST ? "const" : "let";
+    this.consume(kind, `Expected '${keyword}'`);
+    const name = this.consume(
+      TokType.IDENTIFIER,
+      "Expected a variable name",
+    ).value;
+    this.consume(TokType.ASSIGN, "Expected '=' after variable name");
+    const value = this.parseExpression();
+    this.consume(TokType.SEMICOLON, "Expected ';' after variable declaration");
+    return {
+      kind: "VariableDeclaration",
+      name,
+      value,
+      mutable: kind === TokType.LET,
+    };
+  }
+
+  private parseAssignment(): Statement {
+    const name = this.consume(
+      TokType.IDENTIFIER,
+      "Expected a variable name",
+    ).value;
+    this.consume(TokType.ASSIGN, "Expected '=' after variable name");
+    const value = this.parseExpression();
+    this.consume(TokType.SEMICOLON, "Expected ';' after assignment");
+    return { kind: "AssignmentStatement", name, value };
+  }
+
+  private parsePrint(): Statement {
+    this.consume(TokType.PRINT, "Expected 'print'");
+    const value = this.parseExpression();
+    this.consume(TokType.SEMICOLON, "Expected ';' after print statement");
+    return { kind: "PrintStatement", value };
+  }
+
+  private parseIf(): Statement {
+    this.consume(TokType.IF, "Expected 'if'");
+    this.consume(TokType.LEFT_PAREN, "Expected '(' after 'if'");
+    const condition = this.parseExpression();
+    this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
+    const body = this.parseBlock();
+    const elseBody = this.match(TokType.ELSE) ? this.parseBlock() : undefined;
+
+    return {
+      kind: "IfStatement",
+      condition,
+      body,
+      ...(elseBody ? { elseBody } : {}),
+    };
+  }
+
+  private parseFor(): Statement {
+    this.consume(TokType.FOR, "Expected 'for'");
+    this.consume(TokType.LEFT_PAREN, "Expected '(' after 'for'");
+    const condition = this.parseExpression();
+    this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
+    const body = this.parseBlock();
+
+    return {
+      kind: "ForLoopStatment",
+      condition,
+      body,
+    };
+  }
+
+  private parseBlock(): Statement[] {
+    this.consume(TokType.LEFT_BRACE, "Expected '{' to start block");
+    const statements: Statement[] = [];
+
+    while (this.peek().kind !== TokType.RIGHT_BRACE) {
+      if (this.peek().kind === TokType.EOF) {
+        throw this.error("Expected '}' before end of file");
+      }
+      statements.push(this.parseStatement());
     }
 
-    private advance(): Token {
-        const token = this.peek();
-        if (token.kind !== TokType.EOF) {
-            this.current++;
-        }
-        return token;
+    this.advance();
+    return statements;
+  }
+
+  private parseExpression(): Expression {
+    return this.parseEquality();
+  }
+
+  private parseEquality(): Expression {
+    let expression = this.parseComparison();
+
+    while (this.match(TokType.EQUALS)) {
+      const operator = this.tokens[this.current - 1]!.kind;
+      const right = this.parseComparison();
+      expression = {
+        kind: "BinaryExpression",
+        operator,
+        left: expression,
+        right,
+      };
     }
 
-    private match(...kinds: TokType[]): boolean {
-        if (!kinds.includes(this.peek().kind)) {
-            return false;
-        }
-        this.advance();
-        return true;
+    return expression;
+  }
+
+  private parseComparison(): Expression {
+    let expression = this.parseTerm();
+
+    while (this.match(TokType.LESS_THAN, TokType.GREATER_THAN)) {
+      const operator = this.tokens[this.current - 1]!.kind;
+      const right = this.parseTerm();
+      expression = {
+        kind: "BinaryExpression",
+        operator,
+        left: expression,
+        right,
+      };
     }
 
-    private consume(kind: TokType, message: string): Token {
-        const token = this.peek();
-        if (token.kind !== kind) {
-            throw this.error(`${message}; found '${token.value || token.kind}'`);
-        }
-        return this.advance();
+    return expression;
+  }
+
+  private parseTerm(): Expression {
+    let expression = this.parseFactor();
+
+    while (this.match(TokType.ADD, TokType.SUBTRACT)) {
+      const operator = this.tokens[this.current - 1]!.kind;
+      const right = this.parseFactor();
+      expression = {
+        kind: "BinaryExpression",
+        operator,
+        left: expression,
+        right,
+      };
     }
 
-    private error(message: string): Error {
-        return new Error(`Parse error at token ${this.current}: ${message}`);
+    return expression;
+  }
+
+  private parseFactor(): Expression {
+    let expression = this.parsePrimary();
+
+    while (this.match(TokType.MULTIPLY, TokType.DIVIDE)) {
+      const operator = this.tokens[this.current - 1]!.kind;
+      const right = this.parsePrimary();
+      expression = {
+        kind: "BinaryExpression",
+        operator,
+        left: expression,
+        right,
+      };
     }
 
-    parse(): Program {
-        const body: Statement[] = [];
+    return expression;
+  }
 
-        while (this.peek().kind !== TokType.EOF) {
-            body.push(this.parseStatement());
-        }
-
-        return { kind: 'Program', body };
+  private parsePrimary(): Expression {
+    if (this.match(TokType.NUMBER)) {
+      const value = Number(this.tokens[this.current - 1]!.value);
+      if (!Number.isFinite(value)) {
+        throw this.error("Invalid number literal");
+      }
+      return { kind: "NumberLiteral", value };
     }
 
-    private parseStatement(): Statement {
-        switch (this.peek().kind) {
-            case TokType.LET:
-                return this.parseVariableDeclaration(TokType.LET);
-            case TokType.CONST:
-                return this.parseVariableDeclaration(TokType.CONST);
-            case TokType.PRINT:
-                return this.parsePrint();
-            case TokType.IF:
-                return this.parseIf();
-            case TokType.FOR:
-                return this.parseFor();
-            case TokType.IDENTIFIER:
-                return this.parseAssignment();
-            default:
-                throw this.error(`Expected a statement; found '${this.peek().value || this.peek().kind}'`);
-        }
+    if (this.match(TokType.STRING)) {
+      const raw = this.tokens[this.current - 1]!.value;
+      return { kind: "StringLiteral", value: raw.slice(1, -1) };
     }
 
-    private parseVariableDeclaration(kind: TokType.LET | TokType.CONST): Statement {
-        const keyword = kind === TokType.CONST ? 'const' : 'let';
-        this.consume(kind, `Expected '${keyword}'`);
-        const name = this.consume(TokType.IDENTIFIER, 'Expected a variable name').value;
-        this.consume(TokType.ASSIGN, "Expected '=' after variable name");
-        const value = this.parseExpression();
-        this.consume(TokType.SEMICOLON, "Expected ';' after variable declaration");
-        return { kind: 'VariableDeclaration', name, value, mutable: kind === TokType.LET };
-    }
+    if (this.match(TokType.FSTRING_START)) {
+      const parts: (
+        | { kind: "TextPart"; value: string }
+        | { kind: "VariablePart"; name: string }
+      )[] = [];
 
-    private parseAssignment(): Statement {
-        const name = this.consume(TokType.IDENTIFIER, 'Expected a variable name').value;
-        this.consume(TokType.ASSIGN, "Expected '=' after variable name");
-        const value = this.parseExpression();
-        this.consume(TokType.SEMICOLON, "Expected ';' after assignment");
-        return { kind: 'AssignmentStatement', name, value };
-    }
-
-    private parsePrint(): Statement {
-        this.consume(TokType.PRINT, "Expected 'print'");
-        const value = this.parseExpression();
-        this.consume(TokType.SEMICOLON, "Expected ';' after print statement");
-        return { kind: 'PrintStatement', value };
-    }
-
-    private parseIf(): Statement {
-        this.consume(TokType.IF, "Expected 'if'");
-        this.consume(TokType.LEFT_PAREN, "Expected '(' after 'if'");
-        const condition = this.parseExpression();
-        this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
-        const body = this.parseBlock();
-        const elseBody = this.match(TokType.ELSE) ? this.parseBlock() : undefined;
-
-        return {
-            kind: 'IfStatement',
-            condition,
-            body,
-            ...(elseBody ? { elseBody } : {}),
-        };
-    }
-
-    private parseFor(): Statement {
-        this.consume(TokType.FOR, "Expected 'for'");
-        this.consume(TokType.LEFT_PAREN, "Expected '(' after 'for'");
-        const condition = this.parseExpression();
-        this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
-        const body = this.parseBlock();
-
-        return {
-            kind: 'ForLoopStatment',
-            condition,
-            body,
-        };
-    }
-
-    private parseBlock(): Statement[] {
-        this.consume(TokType.LEFT_BRACE, "Expected '{' to start block");
-        const statements: Statement[] = [];
-
-        while (this.peek().kind !== TokType.RIGHT_BRACE) {
-            if (this.peek().kind === TokType.EOF) {
-                throw this.error("Expected '}' before end of file");
-            }
-            statements.push(this.parseStatement());
-        }
-
-        this.advance();
-        return statements;
-    }
-
-    private parseExpression(): Expression {
-        return this.parseEquality();
-    }
-
-    private parseEquality(): Expression {
-        let expression = this.parseComparison();
-
-        while (this.match(TokType.EQUALS)) {
-            const operator = this.tokens[this.current - 1]!.kind;
-            const right = this.parseComparison();
-            expression = { kind: 'BinaryExpression', operator, left: expression, right };
-        }
-
-        return expression;
-    }
-
-    private parseComparison(): Expression {
-        let expression = this.parseTerm();
-
-        while (this.match(TokType.LESS_THAN, TokType.GREATER_THAN)) {
-            const operator = this.tokens[this.current - 1]!.kind;
-            const right = this.parseTerm();
-            expression = { kind: 'BinaryExpression', operator, left: expression, right };
-        }
-
-        return expression;
-    }
-
-    private parseTerm(): Expression {
-        let expression = this.parseFactor();
-
-        while (this.match(TokType.ADD, TokType.SUBTRACT)) {
-            const operator = this.tokens[this.current - 1]!.kind;
-            const right = this.parseFactor();
-            expression = { kind: 'BinaryExpression', operator, left: expression, right };
-        }
-
-        return expression;
-    }
-
-    private parseFactor(): Expression {
-        let expression = this.parsePrimary();
-
-        while (this.match(TokType.MULTIPLY, TokType.DIVIDE)) {
-            const operator = this.tokens[this.current - 1]!.kind;
-            const right = this.parsePrimary();
-            expression = { kind: 'BinaryExpression', operator, left: expression, right };
-        }
-
-        return expression;
-    }
-
-    private parsePrimary(): Expression {
-        if (this.match(TokType.NUMBER)) {
-            const value = Number(this.tokens[this.current - 1]!.value);
-            if (!Number.isFinite(value)) {
-                throw this.error('Invalid number literal');
-            }
-            return { kind: 'NumberLiteral', value };
+      while (this.peek().kind !== TokType.FSTRING_END) {
+        if (this.peek().kind === TokType.EOF) {
+          throw this.error("Expected closing quote for f-string");
         }
 
         if (this.match(TokType.STRING)) {
-            const raw = this.tokens[this.current - 1]!.value;
-            return { kind: 'StringLiteral', value: raw.slice(1, -1) };
+          parts.push({
+            kind: "TextPart",
+            value: this.tokens[this.current - 1]!.value,
+          });
+          continue;
         }
 
-        if (this.match(TokType.FSTRING_START)) {
-            const parts: ({ kind: 'TextPart'; value: string } | { kind: 'VariablePart'; name: string })[] = [];
+        this.consume(
+          TokType.NZD,
+          "Expected f-string text or '${' interpolation",
+        );
+        this.consume(TokType.LEFT_BRACE, "Expected '{' after '$'");
+        const name = this.consume(
+          TokType.IDENTIFIER,
+          "Expected a variable name in interpolation",
+        ).value;
+        this.consume(
+          TokType.RIGHT_BRACE,
+          "Expected '}' after interpolated variable",
+        );
+        parts.push({ kind: "VariablePart", name });
+      }
 
-            while (this.peek().kind !== TokType.FSTRING_END) {
-                if (this.peek().kind === TokType.EOF) {
-                    throw this.error("Expected closing quote for f-string");
-                }
-
-                if (this.match(TokType.STRING)) {
-                    parts.push({ kind: 'TextPart', value: this.tokens[this.current - 1]!.value });
-                    continue;
-                }
-
-                this.consume(TokType.NZD, "Expected f-string text or '${' interpolation");
-                this.consume(TokType.LEFT_BRACE, "Expected '{' after '$'");
-                const name = this.consume(TokType.IDENTIFIER, 'Expected a variable name in interpolation').value;
-                this.consume(TokType.RIGHT_BRACE, "Expected '}' after interpolated variable");
-                parts.push({ kind: 'VariablePart', name });
-            }
-
-            this.consume(TokType.FSTRING_END, 'Expected closing quote for f-string');
-            return { kind: 'InterpolatedString', parts };
-        }
-
-        if (this.match(TokType.IDENTIFIER)) {
-            return { kind: 'Identifier', value: this.tokens[this.current - 1]!.value };
-        }
-
-        if (this.match(TokType.LEFT_PAREN)) {
-            const expression = this.parseExpression();
-            this.consume(TokType.RIGHT_PAREN, "Expected ')' after expression");
-            return expression;
-        }
-
-        throw this.error(`Expected an expression; found '${this.peek().value || this.peek().kind}'`);
+      this.consume(TokType.FSTRING_END, "Expected closing quote for f-string");
+      return { kind: "InterpolatedString", parts };
     }
+    if (this.match(TokType.TRUE)) {
+      return {
+        kind: "BooleanLiteral",
+        value: true,
+      };
+    }
+
+    if (this.match(TokType.FALSE)) {
+      return {
+        kind: "BooleanLiteral",
+        value: false,
+      };
+    }
+    if (this.match(TokType.IDENTIFIER)) {
+      return {
+        kind: "Identifier",
+        value: this.tokens[this.current - 1]!.value,
+      };
+    }
+
+    if (this.match(TokType.LEFT_PAREN)) {
+      const expression = this.parseExpression();
+      this.consume(TokType.RIGHT_PAREN, "Expected ')' after expression");
+      return expression;
+    }
+
+    throw this.error(
+      `Expected an expression; found '${this.peek().value || this.peek().kind}'`,
+    );
+  }
 }
 
 export function parse(tokens: readonly Token[]): Program {
-    return new Parser(tokens).parse();
+  return new Parser(tokens).parse();
 }
