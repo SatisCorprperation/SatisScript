@@ -5,7 +5,8 @@
   "main": "src/index.ts",
   "scripts": {
     "start": "tsx src/index.ts",
-    "build": "npm --prefix extention run package"
+    "compile": "tsc --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --rewriteRelativeImportExtensions --rootDir src/core --outDir extention/interpreter src/core/types.ts src/core/lexer.ts src/core/parser/ast.ts src/core/parser/parser.ts src/core/execute/run.ts",
+    "build": "npm run compile && npm --prefix extention run package"
   },
   "keywords": [],
   "author": "gtref",

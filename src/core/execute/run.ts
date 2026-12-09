@@ -33,7 +33,7 @@ class Interpreter {
       case "VariableDeclaration": {
         const scope = this.scopes[this.scopes.length - 1]!;
         if (scope.has(statement.name)) {
-          throw new Error(
+          throw new SyntaxError(
             `Variable '${statement.name}' is already declared in this scope`,
           );
         }
@@ -53,7 +53,7 @@ class Interpreter {
       case "IfStatement": {
         const condition = this.evaluate(statement.condition);
         if (typeof condition !== "boolean") {
-          throw new Error("If condition must evaluate to a boolean");
+          throw new TypeError("If condition must be a boolean");
         }
 
         if (condition) {
@@ -67,7 +67,7 @@ class Interpreter {
         while (true) {
           const condition = this.evaluate(statement.condition);
           if (typeof condition !== "boolean") {
-            throw new Error("For condition must evaluate to a boolean");
+            throw new TypeError("For condition must be a boolean");
           }
           if (!condition) {
             break;
@@ -84,13 +84,13 @@ class Interpreter {
       const binding = this.scopes[index]!.get(name);
       if (binding) {
         if (!binding.mutable) {
-          throw new Error(`Cannot reassign constant '${name}'`);
+          throw new TypeError(`Cannot reassign constant '${name}'`);
         }
         binding.value = value;
         return;
       }
     }
-    throw new Error(`Undefined variable '${name}'`);
+    throw new ReferenceError(`Undefined variable '${name}'`);
   }
 
   private executeBlock(statements: readonly Statement[]): void {
@@ -132,7 +132,7 @@ class Interpreter {
         return binding.value;
       }
     }
-    throw new Error(`Undefined variable '${name}'`);
+    throw new ReferenceError(`Undefined variable '${name}'`);
   }
 
   private evaluateBinaryExpression(expression: BinaryExpression): RuntimeValue {
@@ -151,7 +151,7 @@ class Interpreter {
       case TokType.DIVIDE:
         return this.numericOperation(left, right, "/", (a, b) => {
           if (b === 0) {
-            throw new Error("Division by zero");
+            throw new RangeError("Division by zero");
           }
           return a / b;
         });
@@ -160,7 +160,9 @@ class Interpreter {
       case TokType.GREATER_THAN:
         return this.numericOperation(left, right, ">", (a, b) => a > b);
       default:
-        throw new Error(`Unsupported binary operator '${expression.operator}'`);
+        throw new SyntaxError(
+          `Unsupported binary operator '${expression.operator}'`,
+        );
     }
   }
 
@@ -171,7 +173,7 @@ class Interpreter {
     operation: (left: number, right: number) => T,
   ): T {
     if (typeof left !== "number" || typeof right !== "number") {
-      throw new Error(`Operator '${operator}' requires numeric operands`);
+      throw new TypeError(`Operator '${operator}' requires numbers`);
     }
     return operation(left, right);
   }

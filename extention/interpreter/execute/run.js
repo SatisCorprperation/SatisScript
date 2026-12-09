@@ -1,4 +1,4 @@
-import { TokType } from '../types.js';
+import { TokType } from "../types.js";
 class Interpreter {
     write;
     scopes = [new Map()];
@@ -15,10 +15,10 @@ class Interpreter {
     }
     executeStatement(statement) {
         switch (statement.kind) {
-            case 'VariableDeclaration': {
+            case "VariableDeclaration": {
                 const scope = this.scopes[this.scopes.length - 1];
                 if (scope.has(statement.name)) {
-                    throw new Error(`Variable '${statement.name}' is already declared in this scope`);
+                    throw new SyntaxError(`Variable '${statement.name}' is already declared in this scope`);
                 }
                 scope.set(statement.name, {
                     value: this.evaluate(statement.value),
@@ -26,17 +26,17 @@ class Interpreter {
                 });
                 return;
             }
-            case 'AssignmentStatement': {
+            case "AssignmentStatement": {
                 this.assign(statement.name, this.evaluate(statement.value));
                 return;
             }
-            case 'PrintStatement':
+            case "PrintStatement":
                 this.write(this.evaluate(statement.value));
                 return;
-            case 'IfStatement': {
+            case "IfStatement": {
                 const condition = this.evaluate(statement.condition);
-                if (typeof condition !== 'boolean') {
-                    throw new Error('If condition must evaluate to a boolean');
+                if (typeof condition !== "boolean") {
+                    throw new TypeError("If condition must be a boolean");
                 }
                 if (condition) {
                     this.executeBlock(statement.body);
@@ -46,11 +46,11 @@ class Interpreter {
                 }
                 return;
             }
-            case 'ForLoopStatment': {
+            case "ForLoopStatment": {
                 while (true) {
                     const condition = this.evaluate(statement.condition);
-                    if (typeof condition !== 'boolean') {
-                        throw new Error('For condition must evaluate to a boolean');
+                    if (typeof condition !== "boolean") {
+                        throw new TypeError("For condition must be a boolean");
                     }
                     if (!condition) {
                         break;
@@ -66,13 +66,13 @@ class Interpreter {
             const binding = this.scopes[index].get(name);
             if (binding) {
                 if (!binding.mutable) {
-                    throw new Error(`Cannot reassign constant '${name}'`);
+                    throw new TypeError(`Cannot reassign constant '${name}'`);
                 }
                 binding.value = value;
                 return;
             }
         }
-        throw new Error(`Undefined variable '${name}'`);
+        throw new ReferenceError(`Undefined variable '${name}'`);
     }
     executeBlock(statements) {
         this.scopes.push(new Map());
@@ -85,19 +85,22 @@ class Interpreter {
     }
     evaluate(expression) {
         switch (expression.kind) {
-            case 'NumberLiteral':
-            case 'StringLiteral':
+            case "NumberLiteral":
+            case "StringLiteral":
+            case "BooleanLiteral":
                 return expression.value;
-            case 'InterpolatedString':
-                return expression.parts.map((part) => {
-                    if (part.kind === 'TextPart') {
+            case "InterpolatedString":
+                return expression.parts
+                    .map((part) => {
+                    if (part.kind === "TextPart") {
                         return part.value;
                     }
                     return String(this.lookup(part.name));
-                }).join('');
-            case 'Identifier':
+                })
+                    .join("");
+            case "Identifier":
                 return this.lookup(expression.value);
-            case 'BinaryExpression':
+            case "BinaryExpression":
                 return this.evaluateBinaryExpression(expression);
         }
     }
@@ -109,7 +112,7 @@ class Interpreter {
                 return binding.value;
             }
         }
-        throw new Error(`Undefined variable '${name}'`);
+        throw new ReferenceError(`Undefined variable '${name}'`);
     }
     evaluateBinaryExpression(expression) {
         const left = this.evaluate(expression.left);
@@ -118,29 +121,29 @@ class Interpreter {
             case TokType.EQUALS:
                 return left === right;
             case TokType.ADD:
-                return this.numericOperation(left, right, '+', (a, b) => a + b);
+                return this.numericOperation(left, right, "+", (a, b) => a + b);
             case TokType.SUBTRACT:
-                return this.numericOperation(left, right, '-', (a, b) => a - b);
+                return this.numericOperation(left, right, "-", (a, b) => a - b);
             case TokType.MULTIPLY:
-                return this.numericOperation(left, right, '*', (a, b) => a * b);
+                return this.numericOperation(left, right, "*", (a, b) => a * b);
             case TokType.DIVIDE:
-                return this.numericOperation(left, right, '/', (a, b) => {
+                return this.numericOperation(left, right, "/", (a, b) => {
                     if (b === 0) {
-                        throw new Error('Division by zero');
+                        throw new RangeError("Division by zero");
                     }
                     return a / b;
                 });
             case TokType.LESS_THAN:
-                return this.numericOperation(left, right, '<', (a, b) => a < b);
+                return this.numericOperation(left, right, "<", (a, b) => a < b);
             case TokType.GREATER_THAN:
-                return this.numericOperation(left, right, '>', (a, b) => a > b);
+                return this.numericOperation(left, right, ">", (a, b) => a > b);
             default:
-                throw new Error(`Unsupported binary operator '${expression.operator}'`);
+                throw new SyntaxError(`Unsupported binary operator '${expression.operator}'`);
         }
     }
     numericOperation(left, right, operator, operation) {
-        if (typeof left !== 'number' || typeof right !== 'number') {
-            throw new Error(`Operator '${operator}' requires numeric operands`);
+        if (typeof left !== "number" || typeof right !== "number") {
+            throw new TypeError(`Operator '${operator}' requires numbers`);
         }
         return operation(left, right);
     }

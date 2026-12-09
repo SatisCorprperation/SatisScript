@@ -20,6 +20,13 @@
     ],
     "description": "Declare a constant"
   },
+  "Boolean": {
+    "prefix": "bool",
+    "body": [
+      "${1|true,false|}"
+    ],
+    "description": "Boolean literal"
+  },
   "If statement": {
     "prefix": "if",
     "body": [

@@ -2,7 +2,7 @@
   "name": "satisscript-vscode",
   "displayName": "SatisScript",
   "description": "Language support and script runner for SatisScript (.ss).",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "gtref",
   "license": "MIT",
   "icon": "resources/extension-icon.png",

@@ -200,6 +200,8 @@ Start the interpreter through the npm script:
 npm start -- run sample.ss
 ```
 
+Run `npm run build` to compile the TypeScript interpreter into `extention/` and package the VS Code extension.
+
 The entry point is [src/index.ts](./src/index.ts). The implementation is split across:
 
 - [src/core/lexer.ts](./src/core/lexer.ts) - tokenizes source text

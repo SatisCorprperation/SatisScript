@@ -129,7 +129,11 @@ async function runCurrentFile(sidebar) {
         sidebar.appendLine('Process finished.');
     } catch (error) {
         sidebar.setStatus('error');
-        sidebar.appendLine(`Error: ${error instanceof Error ? error.message : String(error)}`);
+        sidebar.appendLine(
+            error instanceof Error
+                ? `${error.name}: ${error.message}`
+                : String(error)
+        );
     }
 }
 

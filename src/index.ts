@@ -16,8 +16,17 @@ program
     .description('Executes a .ss file')
     .argument('<source>', 'Path to the .ss source file')
     .action((source) => {
-        const file = readFileSync(source, 'utf8');
-        run(parse(tokenize(file)));
+        try {
+            const file = readFileSync(source, 'utf8');
+            run(parse(tokenize(file)));
+        } catch (error) {
+            console.error(
+                error instanceof Error
+                    ? `${error.name}: ${error.message}`
+                    : String(error),
+            );
+            process.exitCode = 1;
+        }
     });
 
 program.parse();

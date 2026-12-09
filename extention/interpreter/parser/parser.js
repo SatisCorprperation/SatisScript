@@ -1,17 +1,18 @@
-import { TokType } from '../types.js';
+import { TokType } from "../types.js";
 export class Parser {
     tokens;
     current = 0;
     constructor(tokens) {
         this.tokens = tokens;
-        if (tokens.length === 0 || tokens[tokens.length - 1]?.kind !== TokType.EOF) {
-            throw new Error('Parser requires tokens ending with TOK_EOF');
+        if (tokens.length === 0 ||
+            tokens[tokens.length - 1]?.kind !== TokType.EOF) {
+            throw new TypeError("Tokens must end with an end-of-file token");
         }
     }
     peek() {
         const token = this.tokens[this.current];
         if (!token) {
-            throw new Error('Unexpected end of token stream');
+            throw new SyntaxError("Unexpected end of input");
         }
         return token;
     }
@@ -37,14 +38,14 @@ export class Parser {
         return this.advance();
     }
     error(message) {
-        return new Error(`Parse error at token ${this.current}: ${message}`);
+        return new SyntaxError(`Parse error at token ${this.current}: ${message}`);
     }
     parse() {
         const body = [];
         while (this.peek().kind !== TokType.EOF) {
             body.push(this.parseStatement());
         }
-        return { kind: 'Program', body };
+        return { kind: "Program", body };
     }
     parseStatement() {
         switch (this.peek().kind) {
@@ -65,26 +66,31 @@ export class Parser {
         }
     }
     parseVariableDeclaration(kind) {
-        const keyword = kind === TokType.CONST ? 'const' : 'let';
+        const keyword = kind === TokType.CONST ? "const" : "let";
         this.consume(kind, `Expected '${keyword}'`);
-        const name = this.consume(TokType.IDENTIFIER, 'Expected a variable name').value;
+        const name = this.consume(TokType.IDENTIFIER, "Expected a variable name").value;
         this.consume(TokType.ASSIGN, "Expected '=' after variable name");
         const value = this.parseExpression();
         this.consume(TokType.SEMICOLON, "Expected ';' after variable declaration");
-        return { kind: 'VariableDeclaration', name, value, mutable: kind === TokType.LET };
+        return {
+            kind: "VariableDeclaration",
+            name,
+            value,
+            mutable: kind === TokType.LET,
+        };
     }
     parseAssignment() {
-        const name = this.consume(TokType.IDENTIFIER, 'Expected a variable name').value;
+        const name = this.consume(TokType.IDENTIFIER, "Expected a variable name").value;
         this.consume(TokType.ASSIGN, "Expected '=' after variable name");
         const value = this.parseExpression();
         this.consume(TokType.SEMICOLON, "Expected ';' after assignment");
-        return { kind: 'AssignmentStatement', name, value };
+        return { kind: "AssignmentStatement", name, value };
     }
     parsePrint() {
         this.consume(TokType.PRINT, "Expected 'print'");
         const value = this.parseExpression();
         this.consume(TokType.SEMICOLON, "Expected ';' after print statement");
-        return { kind: 'PrintStatement', value };
+        return { kind: "PrintStatement", value };
     }
     parseIf() {
         this.consume(TokType.IF, "Expected 'if'");
@@ -94,7 +100,7 @@ export class Parser {
         const body = this.parseBlock();
         const elseBody = this.match(TokType.ELSE) ? this.parseBlock() : undefined;
         return {
-            kind: 'IfStatement',
+            kind: "IfStatement",
             condition,
             body,
             ...(elseBody ? { elseBody } : {}),
@@ -107,7 +113,7 @@ export class Parser {
         this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
         const body = this.parseBlock();
         return {
-            kind: 'ForLoopStatment',
+            kind: "ForLoopStatment",
             condition,
             body,
         };
@@ -132,7 +138,12 @@ export class Parser {
         while (this.match(TokType.EQUALS)) {
             const operator = this.tokens[this.current - 1].kind;
             const right = this.parseComparison();
-            expression = { kind: 'BinaryExpression', operator, left: expression, right };
+            expression = {
+                kind: "BinaryExpression",
+                operator,
+                left: expression,
+                right,
+            };
         }
         return expression;
     }
@@ -141,7 +152,12 @@ export class Parser {
         while (this.match(TokType.LESS_THAN, TokType.GREATER_THAN)) {
             const operator = this.tokens[this.current - 1].kind;
             const right = this.parseTerm();
-            expression = { kind: 'BinaryExpression', operator, left: expression, right };
+            expression = {
+                kind: "BinaryExpression",
+                operator,
+                left: expression,
+                right,
+            };
         }
         return expression;
     }
@@ -150,7 +166,12 @@ export class Parser {
         while (this.match(TokType.ADD, TokType.SUBTRACT)) {
             const operator = this.tokens[this.current - 1].kind;
             const right = this.parseFactor();
-            expression = { kind: 'BinaryExpression', operator, left: expression, right };
+            expression = {
+                kind: "BinaryExpression",
+                operator,
+                left: expression,
+                right,
+            };
         }
         return expression;
     }
@@ -159,7 +180,12 @@ export class Parser {
         while (this.match(TokType.MULTIPLY, TokType.DIVIDE)) {
             const operator = this.tokens[this.current - 1].kind;
             const right = this.parsePrimary();
-            expression = { kind: 'BinaryExpression', operator, left: expression, right };
+            expression = {
+                kind: "BinaryExpression",
+                operator,
+                left: expression,
+                right,
+            };
         }
         return expression;
     }
@@ -167,13 +193,13 @@ export class Parser {
         if (this.match(TokType.NUMBER)) {
             const value = Number(this.tokens[this.current - 1].value);
             if (!Number.isFinite(value)) {
-                throw this.error('Invalid number literal');
+                throw this.error("Invalid number literal");
             }
-            return { kind: 'NumberLiteral', value };
+            return { kind: "NumberLiteral", value };
         }
         if (this.match(TokType.STRING)) {
             const raw = this.tokens[this.current - 1].value;
-            return { kind: 'StringLiteral', value: raw.slice(1, -1) };
+            return { kind: "StringLiteral", value: raw.slice(1, -1) };
         }
         if (this.match(TokType.FSTRING_START)) {
             const parts = [];
@@ -182,20 +208,38 @@ export class Parser {
                     throw this.error("Expected closing quote for f-string");
                 }
                 if (this.match(TokType.STRING)) {
-                    parts.push({ kind: 'TextPart', value: this.tokens[this.current - 1].value });
+                    parts.push({
+                        kind: "TextPart",
+                        value: this.tokens[this.current - 1].value,
+                    });
                     continue;
                 }
                 this.consume(TokType.NZD, "Expected f-string text or '${' interpolation");
                 this.consume(TokType.LEFT_BRACE, "Expected '{' after '$'");
-                const name = this.consume(TokType.IDENTIFIER, 'Expected a variable name in interpolation').value;
+                const name = this.consume(TokType.IDENTIFIER, "Expected a variable name in interpolation").value;
                 this.consume(TokType.RIGHT_BRACE, "Expected '}' after interpolated variable");
-                parts.push({ kind: 'VariablePart', name });
+                parts.push({ kind: "VariablePart", name });
             }
-            this.consume(TokType.FSTRING_END, 'Expected closing quote for f-string');
-            return { kind: 'InterpolatedString', parts };
+            this.consume(TokType.FSTRING_END, "Expected closing quote for f-string");
+            return { kind: "InterpolatedString", parts };
+        }
+        if (this.match(TokType.TRUE)) {
+            return {
+                kind: "BooleanLiteral",
+                value: true,
+            };
+        }
+        if (this.match(TokType.FALSE)) {
+            return {
+                kind: "BooleanLiteral",
+                value: false,
+            };
         }
         if (this.match(TokType.IDENTIFIER)) {
-            return { kind: 'Identifier', value: this.tokens[this.current - 1].value };
+            return {
+                kind: "Identifier",
+                value: this.tokens[this.current - 1].value,
+            };
         }
         if (this.match(TokType.LEFT_PAREN)) {
             const expression = this.parseExpression();

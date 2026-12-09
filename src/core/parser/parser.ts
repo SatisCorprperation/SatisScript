@@ -10,14 +10,14 @@ export class Parser {
       tokens.length === 0 ||
       tokens[tokens.length - 1]?.kind !== TokType.EOF
     ) {
-      throw new Error("Parser requires tokens ending with TOK_EOF");
+      throw new TypeError("Tokens must end with an end-of-file token");
     }
   }
 
   private peek(): Token {
     const token = this.tokens[this.current];
     if (!token) {
-      throw new Error("Unexpected end of token stream");
+      throw new SyntaxError("Unexpected end of input");
     }
     return token;
   }
@@ -46,8 +46,8 @@ export class Parser {
     return this.advance();
   }
 
-  private error(message: string): Error {
-    return new Error(`Parse error at token ${this.current}: ${message}`);
+  private error(message: string): SyntaxError {
+    return new SyntaxError(`Parse error at token ${this.current}: ${message}`);
   }
 
   parse(): Program {

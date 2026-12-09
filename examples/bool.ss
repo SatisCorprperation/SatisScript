@@ -1,4 +1,5 @@
 let i = true;
+i = "Helllo";
 
 if (i) {
     print("I is true");

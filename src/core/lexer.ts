@@ -63,7 +63,7 @@ export function tokenize(source: string) {
         index++;
 
         if (!/[A-Za-z_]/.test(source[index] ?? "")) {
-          throw new Error(
+          throw new SyntaxError(
             `Expected a variable name in interpolation at position ${index + 1}`,
           );
         }
@@ -75,7 +75,7 @@ export function tokenize(source: string) {
         add(TokType.IDENTIFIER, source.slice(nameStart, index));
 
         if (source[index] !== "}") {
-          throw new Error(
+          throw new SyntaxError(
             `Expected '}' after interpolated variable at position ${index + 1}`,
           );
         }
@@ -88,7 +88,9 @@ export function tokenize(source: string) {
       index++;
     }
 
-    throw new Error(`Unterminated f-string starting at position ${start + 1}`);
+    throw new SyntaxError(
+      `Unterminated f-string starting at position ${start + 1}`,
+    );
   };
 
   while (index < source.length) {
@@ -149,7 +151,7 @@ export function tokenize(source: string) {
       }
 
       if (source[index] !== quote) {
-        throw new Error(
+        throw new SyntaxError(
           `Unterminated string starting at position ${start + 1}`,
         );
       }
@@ -189,7 +191,9 @@ export function tokenize(source: string) {
       continue;
     }
 
-    throw new Error(`Unexpected character '${char}' at position ${index + 1}`);
+    throw new SyntaxError(
+      `Unexpected character '${char}' at position ${index + 1}`,
+    );
   }
 
   add(TokType.EOF, "");

@@ -13,6 +13,8 @@ export var TokType;
     TokType["ELSE"] = "TOK_ELSE";
     TokType["PRINT"] = "TOK_PRINT";
     TokType["FOR"] = "TOK_FOR";
+    TokType["TRUE"] = "TOK_TRUE";
+    TokType["FALSE"] = "TOK_FALSE";
     // Operators
     TokType["ADD"] = "TOK_ADD";
     TokType["SUBTRACT"] = "TOK_SUBTRACT";

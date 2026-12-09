@@ -40,4 +40,4 @@ The loop body repeats while its condition is true, so update the loop variable t
 
 ## Develop the Extension
 
-Open this folder in VS Code and press `F5` to launch an Extension Development Host. Run `npm run package` to create a distributable VSIX.
+Open this folder in VS Code and press `F5` to launch an Extension Development Host. From the repository root, run `npm run build` to compile the TypeScript interpreter into this extension and create a distributable VSIX. Run `npm run package` in this folder to package the existing extension files.
