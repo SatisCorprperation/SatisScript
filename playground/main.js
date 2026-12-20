@@ -19,6 +19,7 @@ const monaco = await new Promise((resolve) => {
 monaco.languages.register({ id: "satisscript" });
 monaco.languages.setLanguageConfiguration("satisscript", {
   comments: { lineComment: "#" },
+  wordPattern: /[A-Za-z_][A-Za-z0-9_]*/,
   brackets: [
     ["{", "}"],
     ["(", ")"],
@@ -28,6 +29,12 @@ monaco.languages.setLanguageConfiguration("satisscript", {
     { open: "(", close: ")" },
     { open: '"', close: '"' },
     { open: "'", close: "'" },
+  ],
+  surroundingPairs: [
+    ["{", "}"],
+    ["(", ")"],
+    ['"', '"'],
+    ["'", "'"],
   ],
 });
 monaco.languages.setMonarchTokensProvider("satisscript", {
@@ -79,6 +86,13 @@ const editor = monaco.editor.create(document.querySelector("#editor"), {
   lineNumbersMinChars: 3,
   scrollBeyondLastLine: false,
   tabSize: 4,
+  autoIndent: "full",
+  quickSuggestions: { other: true, comments: false, strings: false },
+  suggestOnTriggerCharacters: true,
+  acceptSuggestionOnEnter: "on",
+  tabCompletion: "on",
+  snippetSuggestions: "top",
+  wordBasedSuggestions: "off",
   padding: { top: 14, bottom: 14 },
 });
 
@@ -184,3 +198,46 @@ document.querySelector("#examples").addEventListener("change", async (event) => 
 editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
   runButton.click();
 });
+
+async function registerExtensionSnippets() {
+  try {
+    const response = await fetch("../extention/snippets/satisscript.json");
+    if (!response.ok) {
+      throw new Error(`Could not load extension snippets (${response.status}).`);
+    }
+
+    const snippets = await response.json();
+    monaco.languages.registerCompletionItemProvider("satisscript", {
+      provideCompletionItems(model, position) {
+        const { word } = model.getWordUntilPosition(position);
+        const range = {
+          startLineNumber: position.lineNumber,
+          endLineNumber: position.lineNumber,
+          startColumn: position.column - word.length,
+          endColumn: position.column,
+        };
+
+        return {
+          suggestions: Object.entries(snippets).map(([name, snippet]) => ({
+            label: snippet.prefix,
+            detail: name,
+            documentation: snippet.description,
+            kind: monaco.languages.CompletionItemKind.Snippet,
+            insertText: snippet.body.join("\n"),
+            insertTextRules:
+              monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            range,
+          })),
+        };
+      },
+    });
+  } catch (error) {
+    setStatus("Snippets unavailable", "error");
+    appendOutput(
+      error instanceof Error ? error.message : String(error),
+      true,
+    );
+  }
+}
+
+registerExtensionSnippets();

@@ -44,8 +44,7 @@ select:hover {
 }
 
 button:focus-visible,
-select:focus-visible,
-a:focus-visible {
+select:focus-visible {
   outline: 2px solid #8a9cff;
   outline-offset: 2px;
 }
@@ -229,15 +228,6 @@ footer {
   padding: 16px 2px 0;
   color: #858c9a;
   font-size: 11px;
-}
-
-footer a {
-  color: #b2bdff;
-  text-decoration: none;
-}
-
-footer a:hover {
-  text-decoration: underline;
 }
 
 @media (max-width: 760px) {
