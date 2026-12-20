@@ -221,7 +221,9 @@ Start the interpreter through the npm script:
 npm start -- run sample.ss
 ```
 
-Run `npm run build` to compile the TypeScript interpreter into `extention/` and package the VS Code extension.
+Run `npm run build` to compile the TypeScript interpreter into `extention/` and `playground/`, then package the VS Code extension.
+
+The browser playground is in [playground/](./playground/). After running `npm run compile`, serve the repository root with any static web server and open `/playground/`. It loads Monaco Editor from jsDelivr, so an internet connection is required. The playground can also be hosted as a static site from the repository root.
 
 The entry point is [src/index.ts](./src/index.ts). The implementation is split across:
 

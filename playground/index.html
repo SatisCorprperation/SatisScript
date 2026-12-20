@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Write and run SatisScript in your browser."
+    />
+    <title>SatisScript Playground</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="SatisScript Playground home">
+          <span class="brand-mark">SS</span>
+          <span>SatisScript <span class="muted">Playground</span></span>
+        </a>
+        <div class="toolbar">
+          <label class="example-picker">
+            <span>Example</span>
+            <select id="examples" aria-label="Load an example">
+              <option value="">Choose an example</option>
+              <option value="sample.ss">Loop and interpolation</option>
+              <option value="bool.ss">Booleans and conditionals</option>
+              <option value="null.ss">Null values</option>
+            </select>
+          </label>
+          <button id="run" class="run-button" type="button">
+            <span aria-hidden="true">▶</span> Run
+          </button>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="SatisScript editor and output">
+        <div class="editor-panel">
+          <div class="panel-heading">
+            <span>main.ss</span>
+            <span class="language-tag">SatisScript</span>
+          </div>
+          <div id="editor" aria-label="SatisScript code editor"></div>
+        </div>
+
+        <section class="output-panel" aria-label="Program output">
+          <div class="panel-heading">
+            <span>Output</span>
+            <div class="output-tools">
+              <span id="status" role="status">Ready</span>
+              <button id="clear" class="clear-button" type="button">
+                Clear
+              </button>
+            </div>
+          </div>
+          <pre id="output" aria-live="polite"></pre>
+        </section>
+      </section>
+
+      <footer>
+        SatisScript language support for the web, powered by the same
+        interpreter as the <a href="../extention/">VS Code extension</a>.
+      </footer>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
