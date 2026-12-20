@@ -18,7 +18,7 @@ program
     .action((source) => {
         try {
             const file = readFileSync(source, 'utf8');
-            run(parse(tokenize(file)));
+            process.exitCode = run(parse(tokenize(file)));
         } catch (error) {
             console.error(
                 error instanceof Error

@@ -6,7 +6,7 @@ import type {
   Statement,
 } from "../parser/ast.ts";
 
-type RuntimeValue = number | string | boolean;
+type RuntimeValue = number | string | boolean | null;
 
 interface Binding {
   value: RuntimeValue;
@@ -18,8 +18,26 @@ class Interpreter {
 
   constructor(private readonly write: (value: RuntimeValue) => void) {}
 
-  execute(program: Program): void {
-    this.executeStatements(program.body);
+  execute(program: Program): number {
+    try {
+      this.executeStatements(program.body);
+      return 0;
+    } catch (error) {
+      if (error instanceof ReturnSignal) {
+        return this.toExitCode(error.value);
+      }
+      throw error;
+    }
+  }
+
+  private toExitCode(value: RuntimeValue): number {
+    if (typeof value !== "number") {
+      throw new TypeError("Return value must be a number (exit code)");
+    }
+    if (!Number.isInteger(value) || value < 0 || value > 255) {
+      throw new RangeError("Exit code must be an integer between 0 and 255");
+    }
+    return value;
   }
 
   private executeStatements(statements: readonly Statement[]): void {
@@ -76,6 +94,9 @@ class Interpreter {
         }
         return;
       }
+      case "ReturnStatement": {
+        throw new ReturnSignal(this.evaluate(statement.value));
+      }
     }
   }
 
@@ -108,6 +129,8 @@ class Interpreter {
       case "StringLiteral":
       case "BooleanLiteral":
         return expression.value;
+      case "NullLiteral":
+        return null;
       case "InterpolatedString":
         return expression.parts
           .map((part) => {
@@ -179,9 +202,15 @@ class Interpreter {
   }
 }
 
+class ReturnSignal extends Error {
+  constructor(readonly value: RuntimeValue) {
+    super();
+  }
+}
+
 export function run(
   program: Program,
   write: (value: RuntimeValue) => void = (value) => console.log(value),
-): void {
-  new Interpreter(write).execute(program);
+): number {
+  return new Interpreter(write).execute(program);
 }

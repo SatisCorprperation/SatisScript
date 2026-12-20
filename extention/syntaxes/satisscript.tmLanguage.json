@@ -77,8 +77,9 @@
     "keywords": {
       "patterns": [
         { "match": "\\b(let|const)\\b", "name": "storage.type.satisscript" },
-        { "match": "\\b(if|else|for)\\b", "name": "keyword.control.satisscript" },
-        { "match": "\\b(true|false)\\b", "name": "constant.language.boolean.satisscript" }
+        { "match": "\\b(if|else|for|return)\\b", "name": "keyword.control.satisscript" },
+        { "match": "\\b(true|false)\\b", "name": "constant.language.boolean.satisscript" },
+        { "match": "\\bnull\\b", "name": "constant.language.null.satisscript" }
       ]
     },
     "numbers": {

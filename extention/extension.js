@@ -124,9 +124,9 @@ async function runCurrentFile(sidebar) {
     try {
         interpreterPromise ??= import('./interpreter/index.js');
         const { run } = await interpreterPromise;
-        run(document.getText(), (value) => sidebar.appendLine(String(value)));
+        const exitCode = run(document.getText(), (value) => sidebar.appendLine(String(value)));
         sidebar.setStatus('finished');
-        sidebar.appendLine('Process finished.');
+        sidebar.appendLine(`Process finished with exit code ${exitCode}.`);
     } catch (error) {
         sidebar.setStatus('error');
         sidebar.appendLine(

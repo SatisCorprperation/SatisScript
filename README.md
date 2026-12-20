@@ -9,11 +9,13 @@ SatisScript (SS) is a small, typed scripting language and interpreter written in
 - Number and string literals
 - Block-scoped `let` and `const` declarations
 - Boolean literals (`true` and `false`)
+- The `null` literal
 - Arithmetic: `+`, `-`, `*`, `/`
 - Comparisons: `<`, `>`, `==`
 - `if` / `else` blocks
 - Condition-based `for` loops
 - A `print(...)` statement
+- `return` statements that set the script's exit code
 - Single-line `#` comments
 - A command-line runner for `.ss` source files
 - VS Code Extention [Located Here](https://marketplace.visualstudio.com/items?itemName=gtref.satisscript-vscode)
@@ -108,6 +110,25 @@ Boolean values are also produced by comparison expressions:
 ```ss
 let result = 10 > 5;
 print(result);
+```
+
+### Null
+
+Use `null` to represent an empty value. It can be assigned and compared with `==`:
+
+```ss
+let result = null;
+print(result == null);
+result = 1;
+```
+
+### Returning an exit code
+
+`return` stops script execution and sets its exit code. The returned value (including a variable) must be an integer from `0` to `255`. A script that reaches the end without returning exits with code `0`.
+
+```ss
+let status = 0;
+return status;
 ```
 
 ### Printing

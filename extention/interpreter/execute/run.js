@@ -6,7 +6,25 @@ class Interpreter {
         this.write = write;
     }
     execute(program) {
-        this.executeStatements(program.body);
+        try {
+            this.executeStatements(program.body);
+            return 0;
+        }
+        catch (error) {
+            if (error instanceof ReturnSignal) {
+                return this.toExitCode(error.value);
+            }
+            throw error;
+        }
+    }
+    toExitCode(value) {
+        if (typeof value !== "number") {
+            throw new TypeError("Return value must be a number (exit code)");
+        }
+        if (!Number.isInteger(value) || value < 0 || value > 255) {
+            throw new RangeError("Exit code must be an integer between 0 and 255");
+        }
+        return value;
     }
     executeStatements(statements) {
         for (const statement of statements) {
@@ -59,6 +77,9 @@ class Interpreter {
                 }
                 return;
             }
+            case "ReturnStatement": {
+                throw new ReturnSignal(this.evaluate(statement.value));
+            }
         }
     }
     assign(name, value) {
@@ -89,6 +110,8 @@ class Interpreter {
             case "StringLiteral":
             case "BooleanLiteral":
                 return expression.value;
+            case "NullLiteral":
+                return null;
             case "InterpolatedString":
                 return expression.parts
                     .map((part) => {
@@ -148,6 +171,13 @@ class Interpreter {
         return operation(left, right);
     }
 }
+class ReturnSignal extends Error {
+    value;
+    constructor(value) {
+        super();
+        this.value = value;
+    }
+}
 export function run(program, write = (value) => console.log(value)) {
-    new Interpreter(write).execute(program);
+    return new Interpreter(write).execute(program);
 }

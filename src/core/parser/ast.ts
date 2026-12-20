@@ -10,7 +10,8 @@ export type Statement =
   | AssignmentStatement
   | PrintStatement
   | ForLoopStatment
-  | IfStatement;
+  | IfStatement
+  | ReturnStatement;
 
 export interface VariableDeclaration {
   kind: "VariableDeclaration";
@@ -46,13 +47,23 @@ export interface BooleanLiteral {
   kind: "BooleanLiteral";
   value: boolean;
 }
+
+export interface NullLiteral {
+  kind: "NullLiteral";
+}
+
+export interface ReturnStatement {
+  kind: "ReturnStatement";
+  value: Expression;
+}
 export type Expression =
   | NumberLiteral
   | StringLiteral
   | InterpolatedString
   | Identifier
   | BinaryExpression
-  | BooleanLiteral;
+  | BooleanLiteral
+  | NullLiteral;
 
 export interface InterpolatedString {
   kind: "InterpolatedString";

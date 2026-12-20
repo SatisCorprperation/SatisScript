@@ -22,6 +22,8 @@ export enum TokType {
   FOR = "TOK_FOR",
   TRUE = "TOK_TRUE",
   FALSE = "TOK_FALSE",
+  RETURN = "TOK_RETURN",
+
   // Operators
   ADD = "TOK_ADD",
   SUBTRACT = "TOK_SUBTRACT",
@@ -40,6 +42,7 @@ export enum TokType {
   COMMA = "TOK_COMMA",
   SEMICOLON = "TOK_SEMICOLON",
   NZD = "TOK_NZD",
+  NULL = "TOK_NULL",
 }
 
 export interface Token {

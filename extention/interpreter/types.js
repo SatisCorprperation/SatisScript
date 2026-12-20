@@ -15,6 +15,7 @@ export var TokType;
     TokType["FOR"] = "TOK_FOR";
     TokType["TRUE"] = "TOK_TRUE";
     TokType["FALSE"] = "TOK_FALSE";
+    TokType["RETURN"] = "TOK_RETURN";
     // Operators
     TokType["ADD"] = "TOK_ADD";
     TokType["SUBTRACT"] = "TOK_SUBTRACT";
@@ -32,4 +33,5 @@ export var TokType;
     TokType["COMMA"] = "TOK_COMMA";
     TokType["SEMICOLON"] = "TOK_SEMICOLON";
     TokType["NZD"] = "TOK_NZD";
+    TokType["NULL"] = "TOK_NULL";
 })(TokType || (TokType = {}));

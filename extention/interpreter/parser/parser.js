@@ -61,6 +61,8 @@ export class Parser {
                 return this.parseFor();
             case TokType.IDENTIFIER:
                 return this.parseAssignment();
+            case TokType.RETURN:
+                return this.parseReturn();
             default:
                 throw this.error(`Expected a statement; found '${this.peek().value || this.peek().kind}'`);
         }
@@ -117,6 +119,12 @@ export class Parser {
             condition,
             body,
         };
+    }
+    parseReturn() {
+        this.consume(TokType.RETURN, "Expected 'return'");
+        const value = this.parseExpression();
+        this.consume(TokType.SEMICOLON, "Expected ';' after return statement");
+        return { kind: "ReturnStatement", value };
     }
     parseBlock() {
         this.consume(TokType.LEFT_BRACE, "Expected '{' to start block");
@@ -234,6 +242,9 @@ export class Parser {
                 kind: "BooleanLiteral",
                 value: false,
             };
+        }
+        if (this.match(TokType.NULL)) {
+            return { kind: "NullLiteral" };
         }
         if (this.match(TokType.IDENTIFIER)) {
             return {
