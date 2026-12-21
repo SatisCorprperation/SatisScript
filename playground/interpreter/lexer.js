@@ -10,6 +10,7 @@ const keywords = new Map([
     ["false", TokType.FALSE],
     ["return", TokType.RETURN],
     ["null", TokType.NULL],
+    ["length", TokType.LEN],
 ]);
 export function tokenize(source) {
     const tokens = [];

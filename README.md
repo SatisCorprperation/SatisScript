@@ -15,6 +15,7 @@ SatisScript (SS) is a small, typed scripting language and interpreter written in
 - `if` / `else` blocks
 - Condition-based `for` loops
 - A `print(...)` statement
+- String length via `length(...)`
 - `return` statements that set the script's exit code
 - Single-line `#` comments
 - A command-line runner for `.ss` source files
@@ -150,6 +151,17 @@ print(f"Welcome to ${name} v${version}!");
 
 Interpolation currently supports variable names inside `${...}`. Referenced variables must be defined when the f-string is evaluated.
 
+### String length
+
+Use `length(...)` to get the number of characters in a string. It returns a number, so you can assign it to a variable, print it, or use it in another expression:
+
+```ss
+const message = "Hello";
+const count = length(message);
+print(count);
+print(length("SatisScript"));
+```
+
 ### Arithmetic
 
 SatisScript supports standard numeric arithmetic and respects operator precedence:
@@ -223,7 +235,7 @@ npm start -- run sample.ss
 
 Run `npm run build` to compile the TypeScript interpreter into `extention/` and `playground/`, then package the VS Code extension.
 
-The browser playground is in [playground/](./playground/). After running `npm run compile`, serve the repository root with any static web server and open `/playground/`. It loads Monaco Editor from jsDelivr, so an internet connection is required. The playground can also be hosted as a static site from the repository root.
+The browser playground is self-contained in [playground/](./playground/). After running `npm run compile`, serve that directory as the site root (for example, set the Vercel project root to `playground`). Its examples, snippets, and interpreter are inside that directory. Monaco Editor is loaded from jsDelivr, so an internet connection is required.
 
 The entry point is [src/index.ts](./src/index.ts). The implementation is split across:
 

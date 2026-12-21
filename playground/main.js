@@ -47,7 +47,7 @@ monaco.languages.setMonarchTokensProvider("satisscript", {
       [/'([^'\\]|\\.)*'/, "string"],
       [/\b(let|const)\b/, "keyword"],
       [/\b(if|else|for|return)\b/, "keyword.control"],
-      [/\b(print)(?=\s*\()/, "predefined"],
+      [/\b(print|length)(?=\s*\()/, "predefined"],
       [/\b(true|false)\b/, "constant.language"],
       [/\bnull\b/, "constant.language"],
       [/\d+(\.\d+)?\b/, "number"],
@@ -182,7 +182,7 @@ document.querySelector("#examples").addEventListener("change", async (event) => 
   if (!file) return;
 
   try {
-    const response = await fetch(`../examples/${encodeURIComponent(file)}`);
+    const response = await fetch(`./examples/${encodeURIComponent(file)}`);
     if (!response.ok) {
       throw new Error(`Could not load example (${response.status}).`);
     }
@@ -201,7 +201,7 @@ editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
 
 async function registerExtensionSnippets() {
   try {
-    const response = await fetch("../extention/snippets/satisscript.json");
+    const response = await fetch("./snippets/satisscript.json");
     if (!response.ok) {
       throw new Error(`Could not load extension snippets (${response.status}).`);
     }

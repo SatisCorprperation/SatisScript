@@ -97,6 +97,9 @@ class Interpreter {
       case "ReturnStatement": {
         throw new ReturnSignal(this.evaluate(statement.value));
       }
+      case "LengthStatement":
+        this.write(this.evaluate(statement.value));
+        return;
     }
   }
 
@@ -131,6 +134,13 @@ class Interpreter {
         return expression.value;
       case "NullLiteral":
         return null;
+      case "LengthExpression": {
+        const value = this.evaluate(expression.value);
+        if (typeof value !== "string") {
+          throw new TypeError("length() requires a string");
+        }
+        return value.length;
+      }
       case "InterpolatedString":
         return expression.parts
           .map((part) => {

@@ -11,7 +11,8 @@ export type Statement =
   | PrintStatement
   | ForLoopStatment
   | IfStatement
-  | ReturnStatement;
+  | ReturnStatement
+  | LengthStatement;
 
 export interface VariableDeclaration {
   kind: "VariableDeclaration";
@@ -56,6 +57,17 @@ export interface ReturnStatement {
   kind: "ReturnStatement";
   value: Expression;
 }
+
+export interface LengthStatement {
+  kind: "LengthStatement";
+  value: LengthExpression;
+}
+
+export interface LengthExpression {
+  kind: "LengthExpression";
+  value: Expression;
+}
+
 export type Expression =
   | NumberLiteral
   | StringLiteral
@@ -63,7 +75,8 @@ export type Expression =
   | Identifier
   | BinaryExpression
   | BooleanLiteral
-  | NullLiteral;
+  | NullLiteral
+  | LengthExpression;
 
 export interface InterpolatedString {
   kind: "InterpolatedString";

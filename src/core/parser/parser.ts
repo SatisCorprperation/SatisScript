@@ -1,6 +1,11 @@
 import { TokType } from "../types.ts";
 import type { Token } from "../types.ts";
-import type { Expression, Program, Statement } from "./ast.ts";
+import type {
+  Expression,
+  LengthExpression,
+  Program,
+  Statement,
+} from "./ast.ts";
 
 export class Parser {
   private current = 0;
@@ -76,6 +81,8 @@ export class Parser {
         return this.parseAssignment();
       case TokType.RETURN:
         return this.parseReturn();
+      case TokType.LEN:
+        return this.parseLengthStatement();
       default:
         throw this.error(
           `Expected a statement; found '${this.peek().value || this.peek().kind}'`,
@@ -156,6 +163,20 @@ export class Parser {
     const value = this.parseExpression();
     this.consume(TokType.SEMICOLON, "Expected ';' after return statement");
     return { kind: "ReturnStatement", value };
+  }
+
+  private parseLengthStatement(): Statement {
+    const value = this.parseLengthExpression();
+    this.consume(TokType.SEMICOLON, "Expected ';' after length statement");
+    return { kind: "LengthStatement", value };
+  }
+
+  private parseLengthExpression(): LengthExpression {
+    this.consume(TokType.LEN, "Expected 'length'");
+    this.consume(TokType.LEFT_PAREN, "Expected '(' after 'length'");
+    const value = this.parseExpression();
+    this.consume(TokType.RIGHT_PAREN, "Expected ')' after length argument");
+    return { kind: "LengthExpression", value };
   }
 
   private parseBlock(): Statement[] {
@@ -246,6 +267,10 @@ export class Parser {
   }
 
   private parsePrimary(): Expression {
+    if (this.peek().kind === TokType.LEN) {
+      return this.parseLengthExpression();
+    }
+
     if (this.match(TokType.NUMBER)) {
       const value = Number(this.tokens[this.current - 1]!.value);
       if (!Number.isFinite(value)) {
