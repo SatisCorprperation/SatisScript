@@ -69,14 +69,23 @@ class Interpreter {
         this.write(this.evaluate(statement.value));
         return;
       case "IfStatement": {
-        const condition = this.evaluate(statement.condition);
-        if (typeof condition !== "boolean") {
-          throw new TypeError("If condition must be a boolean");
+        const branches = [
+          { condition: statement.condition, body: statement.body },
+          ...statement.elseIfBranches,
+        ];
+
+        for (const branch of branches) {
+          const condition = this.evaluate(branch.condition);
+          if (typeof condition !== "boolean") {
+            throw new TypeError("If condition must be a boolean");
+          }
+          if (condition) {
+            this.executeBlock(branch.body);
+            return;
+          }
         }
 
-        if (condition) {
-          this.executeBlock(statement.body);
-        } else if (statement.elseBody) {
+        if (statement.elseBody) {
           this.executeBlock(statement.elseBody);
         }
         return;

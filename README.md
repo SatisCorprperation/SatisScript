@@ -186,17 +186,21 @@ Equality uses strict value comparison.
 
 ### Conditionals
 
-Conditions must evaluate to a boolean:
+Conditions must evaluate to a boolean. Chain conditions with `else if` (or its `elseIf` spelling):
 
 ```ss
 let score = 8;
 
 if (score > 5) {
     print("Passed");
+} else if (score == 5) {
+    print("Just enough");
 } else {
     print("Try again");
 }
 ```
+
+`elseIf (condition) { ... }` can also be used instead of `else if (condition) { ... }`.
 
 ### Loops
 

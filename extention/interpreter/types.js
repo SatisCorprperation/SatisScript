@@ -17,6 +17,7 @@ export var TokType;
     TokType["FALSE"] = "TOK_FALSE";
     TokType["RETURN"] = "TOK_RETURN";
     TokType["LEN"] = "TOK_LEN";
+    TokType["ELSEIF"] = "TOK_ELSEIF";
     // Operators
     TokType["ADD"] = "TOK_ADD";
     TokType["SUBTRACT"] = "TOK_SUBTRACT";

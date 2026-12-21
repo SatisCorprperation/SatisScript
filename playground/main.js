@@ -46,7 +46,7 @@ monaco.languages.setMonarchTokensProvider("satisscript", {
       [/"([^"\\]|\\.)*"/, "string"],
       [/'([^'\\]|\\.)*'/, "string"],
       [/\b(let|const)\b/, "keyword"],
-      [/\b(if|else|for|return)\b/, "keyword.control"],
+      [/\b(if|else|elseIf|for|return)\b/, "keyword.control"],
       [/\b(print|length)(?=\s*\()/, "predefined"],
       [/\b(true|false)\b/, "constant.language"],
       [/\bnull\b/, "constant.language"],

@@ -1,6 +1,7 @@
 import { TokType } from "../types.ts";
 import type { Token } from "../types.ts";
 import type {
+  ElseIfBranch,
   Expression,
   LengthExpression,
   Program,
@@ -130,18 +131,50 @@ export class Parser {
 
   private parseIf(): Statement {
     this.consume(TokType.IF, "Expected 'if'");
-    this.consume(TokType.LEFT_PAREN, "Expected '(' after 'if'");
-    const condition = this.parseExpression();
-    this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
+    const condition = this.parseIfCondition();
     const body = this.parseBlock();
-    const elseBody = this.match(TokType.ELSE) ? this.parseBlock() : undefined;
+    const elseIfBranches: ElseIfBranch[] = [];
+    let elseBody: Statement[] | undefined;
+
+    while (true) {
+      if (this.match(TokType.ELSEIF)) {
+        elseIfBranches.push(this.parseElseIfBranch());
+        continue;
+      }
+
+      if (!this.match(TokType.ELSE)) {
+        break;
+      }
+
+      if (this.match(TokType.IF)) {
+        elseIfBranches.push(this.parseElseIfBranch());
+        continue;
+      }
+
+      elseBody = this.parseBlock();
+      break;
+    }
 
     return {
       kind: "IfStatement",
       condition,
       body,
+      elseIfBranches,
       ...(elseBody ? { elseBody } : {}),
     };
+  }
+
+  private parseElseIfBranch(): ElseIfBranch {
+    const condition = this.parseIfCondition();
+    const body = this.parseBlock();
+    return { condition, body };
+  }
+
+  private parseIfCondition(): Expression {
+    this.consume(TokType.LEFT_PAREN, "Expected '(' before condition");
+    const condition = this.parseExpression();
+    this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
+    return condition;
   }
 
   private parseFor(): Statement {

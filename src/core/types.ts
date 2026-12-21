@@ -24,6 +24,7 @@ export enum TokType {
   FALSE = "TOK_FALSE",
   RETURN = "TOK_RETURN",
   LEN = "TOK_LEN",
+  ELSEIF = "TOK_ELSEIF",
 
   // Operators
   ADD = "TOK_ADD",

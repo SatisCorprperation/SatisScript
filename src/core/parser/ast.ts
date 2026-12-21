@@ -36,7 +36,13 @@ export interface IfStatement {
   kind: "IfStatement";
   condition: Expression;
   body: Statement[];
+  elseIfBranches: ElseIfBranch[];
   elseBody?: Statement[];
+}
+
+export interface ElseIfBranch {
+  condition: Expression;
+  body: Statement[];
 }
 
 export interface ForLoopStatment {

@@ -98,17 +98,43 @@ export class Parser {
     }
     parseIf() {
         this.consume(TokType.IF, "Expected 'if'");
-        this.consume(TokType.LEFT_PAREN, "Expected '(' after 'if'");
-        const condition = this.parseExpression();
-        this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
+        const condition = this.parseIfCondition();
         const body = this.parseBlock();
-        const elseBody = this.match(TokType.ELSE) ? this.parseBlock() : undefined;
+        const elseIfBranches = [];
+        let elseBody;
+        while (true) {
+            if (this.match(TokType.ELSEIF)) {
+                elseIfBranches.push(this.parseElseIfBranch());
+                continue;
+            }
+            if (!this.match(TokType.ELSE)) {
+                break;
+            }
+            if (this.match(TokType.IF)) {
+                elseIfBranches.push(this.parseElseIfBranch());
+                continue;
+            }
+            elseBody = this.parseBlock();
+            break;
+        }
         return {
             kind: "IfStatement",
             condition,
             body,
+            elseIfBranches,
             ...(elseBody ? { elseBody } : {}),
         };
+    }
+    parseElseIfBranch() {
+        const condition = this.parseIfCondition();
+        const body = this.parseBlock();
+        return { condition, body };
+    }
+    parseIfCondition() {
+        this.consume(TokType.LEFT_PAREN, "Expected '(' before condition");
+        const condition = this.parseExpression();
+        this.consume(TokType.RIGHT_PAREN, "Expected ')' after condition");
+        return condition;
     }
     parseFor() {
         this.consume(TokType.FOR, "Expected 'for'");
