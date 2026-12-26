@@ -4,15 +4,6 @@ Language support and a built-in runner for SatisScript `.ss` files. The extensio
 
 SatisScript project: [SatisCorprperation/SatisScript](https://github.com/SatisCorprperation/SatisScript/).
 
-## Install
-
-1. Download or build `satisscript-vscode-0.1.4.vsix`.
-2. In VS Code, open the Command Palette with `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS).
-3. Run **Extensions: Install from VSIX...** and select `satisscript-vscode-0.1.4.vsix`.
-4. Open a `.ss` file. VS Code recognizes SatisScript files automatically.
-
-To build the VSIX from this folder, run `npm run package`. The generated package appears in this folder.
-
 ## Use the Runner
 
 1. Open a `.ss` file and select the SatisScript icon in the Activity Bar.
@@ -37,7 +28,3 @@ for (i < 3) {
 ```
 
 The loop body repeats while its condition is true, so update the loop variable to eventually make the condition false.
-
-## Develop the Extension
-
-Open this folder in VS Code and press `F5` to launch an Extension Development Host. From the repository root, run `npm run build` to compile the TypeScript interpreter into this extension and create a distributable VSIX. Run `npm run package` in this folder to package the existing extension files.

@@ -1,5 +1,7 @@
 # SatisScript
 
+![icon](extension-icon.png)
+
 SatisScript (SS) is a small, typed scripting language and interpreter written in TypeScript. It is designed for simple scripts and uses familiar syntax for variables, printing values, arithmetic, comparisons, and conditionals.
 
 > SatisScript is an early-stage project. The language and CLI may change.

@@ -16,6 +16,7 @@ export enum TokType {
   // Keywords
   LET = "TOK_LET",
   CONST = "TOK_CONST",
+  FLOAT = "TOK_FLOAT",
   IF = "TOK_IF",
   ELSE = "TOK_ELSE",
   PRINT = "TOK_PRINT",
@@ -35,6 +36,7 @@ export enum TokType {
   EQUALS = "TOK_EQUALS",
   LESS_THAN = "TOK_LESS_THAN",
   GREATER_THAN = "TOK_GREATER_THAN",
+  EXCLAIM = "TOK_EXCLAIM",
 
   // Punctuation
   LEFT_BRACE = "TOK_LEFT_BRACE",

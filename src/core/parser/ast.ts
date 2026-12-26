@@ -82,7 +82,8 @@ export type Expression =
   | BinaryExpression
   | BooleanLiteral
   | NullLiteral
-  | LengthExpression;
+  | LengthExpression
+  | FloatingPointLiteral;
 
 export interface InterpolatedString {
   kind: "InterpolatedString";
@@ -100,6 +101,11 @@ export interface NumberLiteral {
 export interface StringLiteral {
   kind: "StringLiteral";
   value: string;
+}
+
+export interface FloatingPointLiteral {
+  kind: "FloatingPointLiteral";
+  value: number;
 }
 
 export interface Identifier {

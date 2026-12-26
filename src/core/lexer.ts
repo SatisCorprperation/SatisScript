@@ -14,6 +14,7 @@ const keywords = new Map<string, TokType>([
   ["null", TokType.NULL],
   ["length", TokType.LEN],
   ["elseIf", TokType.ELSEIF],
+  ["float", TokType.FLOAT],
 ]);
 
 export function tokenize(source: string) {
@@ -186,6 +187,7 @@ export function tokenize(source: string) {
       ",": TokType.COMMA,
       ";": TokType.SEMICOLON,
       $: TokType.NZD,
+      "!": TokType.EXCLAIM,
     };
 
     const kind = singleCharacterTokens[char];

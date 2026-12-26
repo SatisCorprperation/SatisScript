@@ -139,6 +139,7 @@ class Interpreter {
     switch (expression.kind) {
       case "NumberLiteral":
       case "StringLiteral":
+      case "FloatingPointLiteral":
       case "BooleanLiteral":
         return expression.value;
       case "NullLiteral":
@@ -219,7 +220,19 @@ class Interpreter {
     }
     return operation(left, right);
   }
+
+  private bitWizeOperation<T extends RuntimeValue>(
+    op: string,
+    operator: string,
+    operation: (operator: string) => T,
+  ):T {
+    if (typeof op !== "string") {
+      throw new TypeError(`Operator '${operator}' requires string charactar`);
+    }
+    return operation(op);
+  }
 }
+
 
 class ReturnSignal extends Error {
   constructor(readonly value: RuntimeValue) {

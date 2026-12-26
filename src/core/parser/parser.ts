@@ -72,6 +72,8 @@ export class Parser {
         return this.parseVariableDeclaration(TokType.LET);
       case TokType.CONST:
         return this.parseVariableDeclaration(TokType.CONST);
+      case TokType.FLOAT:
+        return this.parseVariableDeclaration(TokType.FLOAT);
       case TokType.PRINT:
         return this.parsePrint();
       case TokType.IF:
@@ -92,9 +94,9 @@ export class Parser {
   }
 
   private parseVariableDeclaration(
-    kind: TokType.LET | TokType.CONST,
+    kind: TokType.LET | TokType.CONST | TokType.FLOAT,
   ): Statement {
-    const keyword = kind === TokType.CONST ? "const" : "let";
+    const keyword = kind;
     this.consume(kind, `Expected '${keyword}'`);
     const name = this.consume(
       TokType.IDENTIFIER,
