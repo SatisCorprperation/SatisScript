@@ -9,11 +9,11 @@ SatisScript (SS) is a small, typed scripting language and interpreter written in
 ## Features
 
 - Number and string literals
-- Block-scoped `let` and `const` declarations
+- Block-scoped `let`, `const` and `float` declarations
 - Boolean literals (`true` and `false`)
 - The `null` literal
 - Arithmetic: `+`, `-`, `*`, `/`
-- Comparisons: `<`, `>`, `==`
+- Comparisons: `<`, `>`, `==`, `<=`, `>=`, `!=`, `!`
 - `if` / `else` blocks
 - Condition-based `for` loops
 - A `print(...)` statement
@@ -74,15 +74,20 @@ print(answer);
 
 ### Variables
 
-Declare variables with `let` or `const`. Both require an initial value. Reassign a `let` variable with an assignment statement:
+Declare variables with `let`, `const` or `float`. These types require an initial value. Reassign `let`or `float` variable with an assignment statement:
 
 ```ss
 let name = "SatisScript";
 name = "SS";
 const count = 5;
 ```
+or:
+```ss
+float a = 1.23;
+a = 1.24;
+```
 
-`let` variables can be reassigned; `const` bindings cannot. Reassigning a constant or using an undefined variable produces a runtime error. A name cannot be declared a second time in the same scope, and declarations require an initial value.
+`let` and `float` variables can be reassigned; `const` bindings cannot. Reassigning a constant or using an undefined variable produces a runtime error. A name cannot be declared a second time in the same scope, and declarations require an initial value.
 
 ### Booleans
 
@@ -177,11 +182,16 @@ Division by zero and arithmetic on non-number values produce runtime errors.
 
 ### Comparisons
 
-Use `<`, `>`, or `==` to compare values:
+Use `<`, `>`, `==`, `<=`, `>=` or `!=` to compare values. Use `!` to negate a boolean:
 
 ```ss
 let smaller = 3 < 4;
+let greater = 4 > 3;
 let equal = 10 == 10;
+let lessThanOrEqualTo = 10 <= 11;
+let greaterThanEqualTo = 10 >= 11;
+let notEqualTo = smaller != null;
+let notEnabled = !false;
 ```
 
 Equality uses strict value comparison.
@@ -195,7 +205,7 @@ let score = 8;
 
 if (score > 5) {
     print("Passed");
-} else if (score == 5) {
+} elseIf (score == 5) {
     print("Just enough");
 } else {
     print("Try again");

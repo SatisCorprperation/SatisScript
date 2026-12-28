@@ -1,3 +1,8 @@
+/**
+ * @author GTREF
+ * @breif This file contains ast node types for the parser.
+ */
+
 import type { TokType } from "../types.ts";
 
 export interface Program {
@@ -80,6 +85,7 @@ export type Expression =
   | InterpolatedString
   | Identifier
   | BinaryExpression
+  | UnaryExpression
   | BooleanLiteral
   | NullLiteral
   | LengthExpression
@@ -118,4 +124,10 @@ export interface BinaryExpression {
   operator: TokType;
   left: Expression;
   right: Expression;
+}
+
+export interface UnaryExpression {
+  kind: "UnaryExpression";
+  operator: TokType;
+  operand: Expression;
 }

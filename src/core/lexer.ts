@@ -1,3 +1,8 @@
+/**
+ * @author GTREF
+ * @breif This file contains the lexer.
+ */
+
 import { TokType } from "./types.ts";
 import type { Token } from "./types.ts";
 
@@ -166,8 +171,17 @@ export function tokenize(source: string) {
       continue;
     }
 
-    if (char === "=" && source[index + 1] === "=") {
-      add(TokType.EQUALS, "==");
+    const doubleCharacterTokens: Partial<Record<string, TokType>> = {
+      "==": TokType.EQUALS,
+      "<=": TokType.LOE,
+      ">=": TokType.GOE,
+      "!=": TokType.NOE,
+    };
+
+    const doubleCharacter =
+      doubleCharacterTokens[source.slice(index, index + 2)];
+    if (doubleCharacter) {
+      add(doubleCharacter, source.slice(index, index + 2));
       index += 2;
       continue;
     }

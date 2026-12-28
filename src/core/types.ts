@@ -1,3 +1,8 @@
+/**
+ * @author GTREF
+ * @breif This file contains types for the lexer in lexer.ts
+ */
+
 export type satisScriptSourceFile = {
   path: string;
   contents: string;
@@ -37,6 +42,9 @@ export enum TokType {
   LESS_THAN = "TOK_LESS_THAN",
   GREATER_THAN = "TOK_GREATER_THAN",
   EXCLAIM = "TOK_EXCLAIM",
+  LOE = "TOK_LOE",
+  GOE = "TOK_GOE",
+  NOE = "TOK_NOE",
 
   // Punctuation
   LEFT_BRACE = "TOK_LEFT_BRACE",

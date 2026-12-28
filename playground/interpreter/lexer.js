@@ -1,3 +1,7 @@
+/**
+ * @author GTREF
+ * @breif This file contains the lexer.
+ */
 import { TokType } from "./types.js";
 const keywords = new Map([
     ["let", TokType.LET],
@@ -12,6 +16,7 @@ const keywords = new Map([
     ["null", TokType.NULL],
     ["length", TokType.LEN],
     ["elseIf", TokType.ELSEIF],
+    ["float", TokType.FLOAT],
 ]);
 export function tokenize(source) {
     const tokens = [];
@@ -129,8 +134,15 @@ export function tokenize(source) {
             add(TokType.STRING, source.slice(start, index));
             continue;
         }
-        if (char === "=" && source[index + 1] === "=") {
-            add(TokType.EQUALS, "==");
+        const doubleCharacterTokens = {
+            "==": TokType.EQUALS,
+            "<=": TokType.LOE,
+            ">=": TokType.GOE,
+            "!=": TokType.NOE,
+        };
+        const doubleCharacter = doubleCharacterTokens[source.slice(index, index + 2)];
+        if (doubleCharacter) {
+            add(doubleCharacter, source.slice(index, index + 2));
             index += 2;
             continue;
         }
@@ -149,6 +161,7 @@ export function tokenize(source) {
             ",": TokType.COMMA,
             ";": TokType.SEMICOLON,
             $: TokType.NZD,
+            "!": TokType.EXCLAIM,
         };
         const kind = singleCharacterTokens[char];
         if (kind) {

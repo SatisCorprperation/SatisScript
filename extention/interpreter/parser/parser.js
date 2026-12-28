@@ -1,3 +1,7 @@
+/**
+ * @author GTREF
+ * @breif This file contains the parser.
+ */
 import { TokType } from "../types.js";
 export class Parser {
     tokens;
@@ -53,6 +57,8 @@ export class Parser {
                 return this.parseVariableDeclaration(TokType.LET);
             case TokType.CONST:
                 return this.parseVariableDeclaration(TokType.CONST);
+            case TokType.FLOAT:
+                return this.parseVariableDeclaration(TokType.FLOAT);
             case TokType.PRINT:
                 return this.parsePrint();
             case TokType.IF:
@@ -70,7 +76,7 @@ export class Parser {
         }
     }
     parseVariableDeclaration(kind) {
-        const keyword = kind === TokType.CONST ? "const" : "let";
+        const keyword = kind;
         this.consume(kind, `Expected '${keyword}'`);
         const name = this.consume(TokType.IDENTIFIER, "Expected a variable name").value;
         this.consume(TokType.ASSIGN, "Expected '=' after variable name");
@@ -183,7 +189,7 @@ export class Parser {
     }
     parseEquality() {
         let expression = this.parseComparison();
-        while (this.match(TokType.EQUALS)) {
+        while (this.match(TokType.EQUALS, TokType.LOE, TokType.GOE, TokType.NOE)) {
             const operator = this.tokens[this.current - 1].kind;
             const right = this.parseComparison();
             expression = {
@@ -224,10 +230,10 @@ export class Parser {
         return expression;
     }
     parseFactor() {
-        let expression = this.parsePrimary();
+        let expression = this.parseUnary();
         while (this.match(TokType.MULTIPLY, TokType.DIVIDE)) {
             const operator = this.tokens[this.current - 1].kind;
-            const right = this.parsePrimary();
+            const right = this.parseUnary();
             expression = {
                 kind: "BinaryExpression",
                 operator,
@@ -236,6 +242,16 @@ export class Parser {
             };
         }
         return expression;
+    }
+    parseUnary() {
+        if (this.match(TokType.EXCLAIM)) {
+            return {
+                kind: "UnaryExpression",
+                operator: TokType.EXCLAIM,
+                operand: this.parseUnary(),
+            };
+        }
+        return this.parsePrimary();
     }
     parsePrimary() {
         if (this.peek().kind === TokType.LEN) {

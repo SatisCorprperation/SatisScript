@@ -1,9 +1,15 @@
+/**
+ * @author GTREF
+ * @breif This file contains the interpreter.
+ */
+
 import { TokType } from "../types.ts";
 import type {
   BinaryExpression,
   Expression,
   Program,
   Statement,
+  UnaryExpression,
 } from "../parser/ast.ts";
 
 type RuntimeValue = number | string | boolean | null;
@@ -164,6 +170,8 @@ class Interpreter {
         return this.lookup(expression.value);
       case "BinaryExpression":
         return this.evaluateBinaryExpression(expression);
+      case "UnaryExpression":
+        return this.evaluateUnaryExpression(expression);
     }
   }
 
@@ -202,9 +210,31 @@ class Interpreter {
         return this.numericOperation(left, right, "<", (a, b) => a < b);
       case TokType.GREATER_THAN:
         return this.numericOperation(left, right, ">", (a, b) => a > b);
+      case TokType.LOE:
+        return this.numericOperation(left, right, "<=", (a, b) => a <= b);
+      case TokType.GOE:
+        return this.numericOperation(left, right, ">=", (a, b) => a >= b);
+      case TokType.NOE:
+        return left !== right;
       default:
         throw new SyntaxError(
           `Unsupported binary operator '${expression.operator}'`,
+        );
+    }
+  }
+
+  private evaluateUnaryExpression(expression: UnaryExpression): RuntimeValue {
+    const operand = this.evaluate(expression.operand);
+
+    switch (expression.operator) {
+      case TokType.EXCLAIM:
+        if (typeof operand !== "boolean") {
+          throw new TypeError("Operator '!' requires a boolean");
+        }
+        return !operand;
+      default:
+        throw new SyntaxError(
+          `Unsupported unary operator '${expression.operator}'`,
         );
     }
   }
@@ -219,17 +249,6 @@ class Interpreter {
       throw new TypeError(`Operator '${operator}' requires numbers`);
     }
     return operation(left, right);
-  }
-
-  private bitWizeOperation<T extends RuntimeValue>(
-    op: string,
-    operator: string,
-    operation: (operator: string) => T,
-  ):T {
-    if (typeof op !== "string") {
-      throw new TypeError(`Operator '${operator}' requires string charactar`);
-    }
-    return operation(op);
   }
 }
 

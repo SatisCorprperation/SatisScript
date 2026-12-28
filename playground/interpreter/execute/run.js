@@ -1,3 +1,7 @@
+/**
+ * @author GTREF
+ * @breif This file contains the interpreter.
+ */
 import { TokType } from "../types.js";
 class Interpreter {
     write;
@@ -118,6 +122,7 @@ class Interpreter {
         switch (expression.kind) {
             case "NumberLiteral":
             case "StringLiteral":
+            case "FloatingPointLiteral":
             case "BooleanLiteral":
                 return expression.value;
             case "NullLiteral":
@@ -142,6 +147,8 @@ class Interpreter {
                 return this.lookup(expression.value);
             case "BinaryExpression":
                 return this.evaluateBinaryExpression(expression);
+            case "UnaryExpression":
+                return this.evaluateUnaryExpression(expression);
         }
     }
     lookup(name) {
@@ -177,8 +184,26 @@ class Interpreter {
                 return this.numericOperation(left, right, "<", (a, b) => a < b);
             case TokType.GREATER_THAN:
                 return this.numericOperation(left, right, ">", (a, b) => a > b);
+            case TokType.LOE:
+                return this.numericOperation(left, right, "<=", (a, b) => a <= b);
+            case TokType.GOE:
+                return this.numericOperation(left, right, ">=", (a, b) => a >= b);
+            case TokType.NOE:
+                return left !== right;
             default:
                 throw new SyntaxError(`Unsupported binary operator '${expression.operator}'`);
+        }
+    }
+    evaluateUnaryExpression(expression) {
+        const operand = this.evaluate(expression.operand);
+        switch (expression.operator) {
+            case TokType.EXCLAIM:
+                if (typeof operand !== "boolean") {
+                    throw new TypeError("Operator '!' requires a boolean");
+                }
+                return !operand;
+            default:
+                throw new SyntaxError(`Unsupported unary operator '${expression.operator}'`);
         }
     }
     numericOperation(left, right, operator, operation) {

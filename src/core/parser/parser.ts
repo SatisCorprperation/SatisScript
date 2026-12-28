@@ -1,3 +1,8 @@
+/**
+ * @author GTREF
+ * @breif This file contains the parser.
+ */
+
 import { TokType } from "../types.ts";
 import type { Token } from "../types.ts";
 import type {
@@ -236,7 +241,7 @@ export class Parser {
   private parseEquality(): Expression {
     let expression = this.parseComparison();
 
-    while (this.match(TokType.EQUALS)) {
+    while (this.match(TokType.EQUALS, TokType.LOE, TokType.GOE, TokType.NOE)) {
       const operator = this.tokens[this.current - 1]!.kind;
       const right = this.parseComparison();
       expression = {
@@ -285,11 +290,11 @@ export class Parser {
   }
 
   private parseFactor(): Expression {
-    let expression = this.parsePrimary();
+    let expression = this.parseUnary();
 
     while (this.match(TokType.MULTIPLY, TokType.DIVIDE)) {
       const operator = this.tokens[this.current - 1]!.kind;
-      const right = this.parsePrimary();
+      const right = this.parseUnary();
       expression = {
         kind: "BinaryExpression",
         operator,
@@ -299,6 +304,18 @@ export class Parser {
     }
 
     return expression;
+  }
+
+  private parseUnary(): Expression {
+    if (this.match(TokType.EXCLAIM)) {
+      return {
+        kind: "UnaryExpression",
+        operator: TokType.EXCLAIM,
+        operand: this.parseUnary(),
+      };
+    }
+
+    return this.parsePrimary();
   }
 
   private parsePrimary(): Expression {
