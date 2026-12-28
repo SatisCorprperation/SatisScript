@@ -1,10 +1,9 @@
-let i = true;
+const enabled = true;
 
-if (i) {
-    print("I is true");
+if (!enabled) {
+    print("I is not enabled");
 } else {
-    print("I is false");
-    return 1;
+    print("I is enabled");
 }
 
 return 0;

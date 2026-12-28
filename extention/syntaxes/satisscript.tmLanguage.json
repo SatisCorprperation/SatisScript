@@ -76,7 +76,7 @@
     },
     "keywords": {
       "patterns": [
-        { "match": "\\b(let|const)\\b", "name": "storage.type.satisscript" },
+        { "match": "\\b(let|const|float)\\b", "name": "storage.type.satisscript" },
         { "match": "\\b(if|else|elseIf|for|return)\\b", "name": "keyword.control.satisscript" },
         { "match": "\\b(true|false)\\b", "name": "constant.language.boolean.satisscript" },
         { "match": "\\bnull\\b", "name": "constant.language.null.satisscript" }
@@ -87,11 +87,11 @@
       "name": "constant.numeric.satisscript"
     },
     "functions": {
-      "match": "\\b(print)\\b(?=\\s*\\()",
+      "match": "\\b(print|length)\\b(?=\\s*\\()",
       "name": "support.function.satisscript"
     },
     "operators": {
-      "match": "==|[+*/=<>-]",
+      "match": "==|!=|<=|>=|[+*/=<>!-]",
       "name": "keyword.operator.satisscript"
     },
     "punctuation": {

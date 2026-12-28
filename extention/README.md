@@ -14,7 +14,7 @@ You can also run the current file with `Ctrl+F5` (`Cmd+F5` on macOS) or **SatisS
 
 ## Language Support
 
-SatisScript includes highlighting for declarations, conditionals, `for` loops, arithmetic, strings, and interpolated strings. Type `let`, `const`, `print`, `if`, `ifelse`, `for`, or `fstr` in a `.ss` file to insert a snippet.
+SatisScript includes highlighting, live syntax-error squiggles, and completions for language keywords, built-ins, and variables declared in the current file. Type `let`, `const`, `float`, `print`, `if`, `ifelse`, `elseif`, `for`, or `fstr` in a `.ss` file to insert a snippet.
 
 ```ss
 let name = "Ada";

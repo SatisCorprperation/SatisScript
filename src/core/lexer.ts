@@ -26,20 +26,26 @@ export function tokenize(source: string) {
   const tokens: Token[] = [];
   let index = 0;
 
-  const add = (kind: TokType, value: string) => {
-    tokens.push({ kind, value });
+  const add = (
+    kind: TokType,
+    value: string,
+    start = index,
+    end = index + value.length,
+  ) => {
+    tokens.push({ kind, value, start, end });
   };
 
   const tokenizeFString = () => {
     const quote = source[index + 1]!;
     const start = index;
     index += 2;
-    add(TokType.FSTRING_START, source.slice(start, index));
+    add(TokType.FSTRING_START, source.slice(start, index), start, index);
 
     let text = "";
+    let textStart = index;
     const addText = () => {
       if (text) {
-        add(TokType.STRING, text);
+        add(TokType.STRING, text, textStart, index);
         text = "";
       }
     };
@@ -49,8 +55,9 @@ export function tokenize(source: string) {
 
       if (char === quote) {
         addText();
+        const end = index + 1;
         index++;
-        add(TokType.FSTRING_END, quote);
+        add(TokType.FSTRING_END, quote, index - 1, end);
         return;
       }
 
@@ -82,7 +89,7 @@ export function tokenize(source: string) {
         while (/[A-Za-z0-9_]/.test(source[index] ?? "")) {
           index++;
         }
-        add(TokType.IDENTIFIER, source.slice(nameStart, index));
+        add(TokType.IDENTIFIER, source.slice(nameStart, index), nameStart, index);
 
         if (source[index] !== "}") {
           throw new SyntaxError(
@@ -91,6 +98,7 @@ export function tokenize(source: string) {
         }
         add(TokType.RIGHT_BRACE, source[index]!);
         index++;
+        textStart = index;
         continue;
       }
 
@@ -134,7 +142,7 @@ export function tokenize(source: string) {
       const start = index++;
       while (/[A-Za-z0-9_]/.test(source[index] ?? "")) index++;
       const value = source.slice(start, index);
-      add(keywords.get(value) ?? TokType.IDENTIFIER, value);
+      add(keywords.get(value) ?? TokType.IDENTIFIER, value, start, index);
       continue;
     }
 
@@ -147,7 +155,7 @@ export function tokenize(source: string) {
         while (/\d/.test(source[index] ?? "")) index++;
       }
 
-      add(TokType.NUMBER, source.slice(start, index));
+      add(TokType.NUMBER, source.slice(start, index), start, index);
       continue;
     }
 
@@ -167,7 +175,7 @@ export function tokenize(source: string) {
       }
 
       index++;
-      add(TokType.STRING, source.slice(start, index));
+      add(TokType.STRING, source.slice(start, index), start, index);
       continue;
     }
 
@@ -181,7 +189,7 @@ export function tokenize(source: string) {
     const doubleCharacter =
       doubleCharacterTokens[source.slice(index, index + 2)];
     if (doubleCharacter) {
-      add(doubleCharacter, source.slice(index, index + 2));
+      add(doubleCharacter, source.slice(index, index + 2), index, index + 2);
       index += 2;
       continue;
     }

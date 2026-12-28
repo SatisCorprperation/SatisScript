@@ -60,4 +60,6 @@ export enum TokType {
 export interface Token {
   kind: TokType;
   value: string;
+  start: number;
+  end: number;
 }

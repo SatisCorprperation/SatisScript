@@ -21,18 +21,19 @@ const keywords = new Map([
 export function tokenize(source) {
     const tokens = [];
     let index = 0;
-    const add = (kind, value) => {
-        tokens.push({ kind, value });
+    const add = (kind, value, start = index, end = index + value.length) => {
+        tokens.push({ kind, value, start, end });
     };
     const tokenizeFString = () => {
         const quote = source[index + 1];
         const start = index;
         index += 2;
-        add(TokType.FSTRING_START, source.slice(start, index));
+        add(TokType.FSTRING_START, source.slice(start, index), start, index);
         let text = "";
+        let textStart = index;
         const addText = () => {
             if (text) {
-                add(TokType.STRING, text);
+                add(TokType.STRING, text, textStart, index);
                 text = "";
             }
         };
@@ -40,8 +41,9 @@ export function tokenize(source) {
             const char = source[index];
             if (char === quote) {
                 addText();
+                const end = index + 1;
                 index++;
-                add(TokType.FSTRING_END, quote);
+                add(TokType.FSTRING_END, quote, index - 1, end);
                 return;
             }
             if (char === "\\") {
@@ -67,12 +69,13 @@ export function tokenize(source) {
                 while (/[A-Za-z0-9_]/.test(source[index] ?? "")) {
                     index++;
                 }
-                add(TokType.IDENTIFIER, source.slice(nameStart, index));
+                add(TokType.IDENTIFIER, source.slice(nameStart, index), nameStart, index);
                 if (source[index] !== "}") {
                     throw new SyntaxError(`Expected '}' after interpolated variable at position ${index + 1}`);
                 }
                 add(TokType.RIGHT_BRACE, source[index]);
                 index++;
+                textStart = index;
                 continue;
             }
             text += char;
@@ -104,7 +107,7 @@ export function tokenize(source) {
             while (/[A-Za-z0-9_]/.test(source[index] ?? ""))
                 index++;
             const value = source.slice(start, index);
-            add(keywords.get(value) ?? TokType.IDENTIFIER, value);
+            add(keywords.get(value) ?? TokType.IDENTIFIER, value, start, index);
             continue;
         }
         if (/\d/.test(char)) {
@@ -116,7 +119,7 @@ export function tokenize(source) {
                 while (/\d/.test(source[index] ?? ""))
                     index++;
             }
-            add(TokType.NUMBER, source.slice(start, index));
+            add(TokType.NUMBER, source.slice(start, index), start, index);
             continue;
         }
         if (char === '"' || char === "'") {
@@ -131,7 +134,7 @@ export function tokenize(source) {
                 throw new SyntaxError(`Unterminated string starting at position ${start + 1}`);
             }
             index++;
-            add(TokType.STRING, source.slice(start, index));
+            add(TokType.STRING, source.slice(start, index), start, index);
             continue;
         }
         const doubleCharacterTokens = {
@@ -142,7 +145,7 @@ export function tokenize(source) {
         };
         const doubleCharacter = doubleCharacterTokens[source.slice(index, index + 2)];
         if (doubleCharacter) {
-            add(doubleCharacter, source.slice(index, index + 2));
+            add(doubleCharacter, source.slice(index, index + 2), index, index + 2);
             index += 2;
             continue;
         }

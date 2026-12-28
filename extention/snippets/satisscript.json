@@ -20,6 +20,13 @@
     ],
     "description": "Declare a constant"
   },
+  "Floating-point variable": {
+    "prefix": "float",
+    "body": [
+      "float ${1:name} = ${2:0.0};"
+    ],
+    "description": "Declare a floating-point variable"
+  },
   "Boolean": {
     "prefix": "bool",
     "body": [
@@ -47,6 +54,15 @@
     ],
     "description": "Conditional block with an else branch"
   },
+  "Else-if branch": {
+    "prefix": "elseif",
+    "body": [
+      "elseIf (${1:condition}) {",
+      "\t${2:print(\"Passed\");}",
+      "}"
+    ],
+    "description": "Test another condition after an if block"
+  },
   "For loop": {
     "prefix": "for",
     "body": [
@@ -64,5 +80,19 @@
       "f\"${1:Hello, }\\${name}\""
     ],
     "description": "Interpolated string"
+  },
+  "Comparison": {
+    "prefix": "compare",
+    "body": [
+      "let ${1:result} = ${2:left} ${3|==,!=,<,<=,>,>=|} ${4:right};"
+    ],
+    "description": "Compare two values"
+  },
+  "Boolean negation": {
+    "prefix": "not",
+    "body": [
+      "!${1:condition}"
+    ],
+    "description": "Negate a boolean value"
   }
 }

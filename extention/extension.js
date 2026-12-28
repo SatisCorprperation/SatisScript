@@ -4,6 +4,20 @@ const vscode = require('vscode');
 const VIEW_ID = 'satisscript.output';
 const VIEW_CONTAINER_COMMAND = 'workbench.view.extension.satisscript';
 let interpreterPromise;
+let languageServicesPromise;
+
+function getLanguageServices() {
+    languageServicesPromise ??= Promise.all([
+        import('./interpreter/lexer.js'),
+        import('./interpreter/parser/parser.js'),
+        import('./interpreter/types.js'),
+    ]).then(([lexer, parser, types]) => ({
+        tokenize: lexer.tokenize,
+        parse: parser.parse,
+        TokType: types.TokType,
+    }));
+    return languageServicesPromise;
+}
 
 class SidebarOutputProvider {
     constructor(outputChannel) {
@@ -137,10 +151,198 @@ async function runCurrentFile(sidebar) {
     }
 }
 
+function diagnosticRange(document, error, tokens) {
+    const message = error instanceof Error ? error.message : String(error);
+    const lexerPosition = message.match(/position (\d+)/);
+    if (lexerPosition) {
+        const start = Math.max(0, Number(lexerPosition[1]) - 1);
+        const end = message.startsWith('Unterminated')
+            ? document.getText().length
+            : Math.min(start + 1, document.getText().length);
+        return new vscode.Range(document.positionAt(start), document.positionAt(end));
+    }
+
+    const parserPosition = message.match(/Parse error at token (\d+)/);
+    if (parserPosition) {
+        const token = tokens[Number(parserPosition[1])];
+        if (token) {
+            return new vscode.Range(
+                document.positionAt(token.start),
+                document.positionAt(token.end)
+            );
+        }
+    }
+
+    const start = new vscode.Position(0, 0);
+    return new vscode.Range(start, start);
+}
+
+async function validateDocument(document, diagnostics, version, validationVersions) {
+    if (document.languageId !== 'satisscript') {
+        return;
+    }
+
+    let tokens = [];
+    try {
+        const { tokenize, parse } = await getLanguageServices();
+        if (validationVersions.get(document.uri.toString()) !== version) {
+            return;
+        }
+        tokens = tokenize(document.getText());
+        parse(tokens);
+        diagnostics.delete(document.uri);
+    } catch (error) {
+        if (validationVersions.get(document.uri.toString()) !== version) {
+            return;
+        }
+        const message = error instanceof Error ? error.message : String(error);
+        const diagnostic = new vscode.Diagnostic(
+            diagnosticRange(document, error, tokens),
+            message,
+            vscode.DiagnosticSeverity.Error
+        );
+        diagnostic.source = 'SatisScript';
+        diagnostics.set(document.uri, [diagnostic]);
+    }
+}
+
+async function completionItems(document, position, TokType) {
+    const wordRange = document.getWordRangeAtPosition(position);
+    const range = wordRange ?? new vscode.Range(position, position);
+    const items = [];
+    const keywords = [
+        ['let', 'Declare a mutable variable'],
+        ['const', 'Declare an immutable variable'],
+        ['float', 'Declare a floating-point variable'],
+        ['if', 'Run a block when a condition is true'],
+        ['else', 'Run a block when the preceding condition is false'],
+        ['elseIf', 'Test another condition after an if block'],
+        ['for', 'Repeat a block while a condition is true'],
+        ['return', 'Return an exit code'],
+        ['true', 'Boolean true value'],
+        ['false', 'Boolean false value'],
+        ['null', 'Null value'],
+    ];
+
+    for (const [label, documentation] of keywords) {
+        const item = new vscode.CompletionItem(label, vscode.CompletionItemKind.Keyword);
+        item.detail = 'SatisScript keyword';
+        item.documentation = documentation;
+        item.range = range;
+        items.push(item);
+    }
+
+    for (const [label, documentation] of [
+        ['print', 'Write a value to the output'],
+        ['length', 'Return the length of a string'],
+    ]) {
+        const item = new vscode.CompletionItem(label, vscode.CompletionItemKind.Function);
+        item.detail = 'SatisScript built-in';
+        item.documentation = documentation;
+        item.insertText = new vscode.SnippetString(`${label}($0)`);
+        item.range = range;
+        items.push(item);
+    }
+
+    try {
+        const { tokenize } = await getLanguageServices();
+        const tokens = tokenize(document.getText());
+        const declarationKinds = new Set([TokType.LET, TokType.CONST, TokType.FLOAT]);
+        const declaredNames = new Set();
+        for (let index = 0; index < tokens.length - 1; index++) {
+            if (!declarationKinds.has(tokens[index].kind)) {
+                continue;
+            }
+
+            const name = tokens[index + 1];
+            if (
+                name.kind !== TokType.IDENTIFIER ||
+                tokens[index + 2]?.kind !== TokType.ASSIGN ||
+                declaredNames.has(name.value)
+            ) {
+                continue;
+            }
+            declaredNames.add(name.value);
+
+            const item = new vscode.CompletionItem(
+                name.value,
+                vscode.CompletionItemKind.Variable
+            );
+            item.detail = 'Variable declared in this file';
+            item.range = range;
+            items.push(item);
+        }
+    } catch (error) {
+        if (!(error instanceof SyntaxError)) {
+            throw error;
+        }
+    }
+
+    return items;
+}
+
 function activate(context) {
     const outputChannel = vscode.window.createOutputChannel('SatisScript');
     const sidebar = new SidebarOutputProvider(outputChannel);
+    const diagnostics = vscode.languages.createDiagnosticCollection('satisscript');
     context.subscriptions.push(outputChannel);
+    context.subscriptions.push(diagnostics);
+    context.subscriptions.push(
+        vscode.languages.registerCompletionItemProvider('satisscript', {
+            async provideCompletionItems(document, position) {
+                const { TokType } = await getLanguageServices();
+                return completionItems(document, position, TokType);
+            },
+        })
+    );
+    const validationVersions = new Map();
+    const nextValidationVersion = (document) => {
+        const key = document.uri.toString();
+        const version = (validationVersions.get(key) ?? 0) + 1;
+        validationVersions.set(key, version);
+        return version;
+    };
+    context.subscriptions.push(
+        vscode.workspace.onDidOpenTextDocument((document) => {
+            const version = nextValidationVersion(document);
+            void validateDocument(document, diagnostics, version, validationVersions);
+        })
+    );
+    const validationTimers = new Map();
+    context.subscriptions.push(
+        vscode.workspace.onDidChangeTextDocument(({ document }) => {
+            if (document.languageId !== 'satisscript') {
+                return;
+            }
+            const key = document.uri.toString();
+            const version = nextValidationVersion(document);
+            const previousTimer = validationTimers.get(key);
+            if (previousTimer) {
+                clearTimeout(previousTimer);
+            }
+            const timer = setTimeout(() => {
+                validationTimers.delete(key);
+                void validateDocument(document, diagnostics, version, validationVersions);
+            }, 250);
+            validationTimers.set(key, timer);
+        })
+    );
+    context.subscriptions.push(
+        vscode.workspace.onDidCloseTextDocument((document) => {
+            const key = document.uri.toString();
+            const timer = validationTimers.get(key);
+            if (timer) {
+                clearTimeout(timer);
+                validationTimers.delete(key);
+            }
+            nextValidationVersion(document);
+            diagnostics.delete(document.uri);
+        })
+    );
+    for (const document of vscode.workspace.textDocuments) {
+        const version = nextValidationVersion(document);
+        void validateDocument(document, diagnostics, version, validationVersions);
+    }
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(VIEW_ID, sidebar, {
             webviewOptions: { retainContextWhenHidden: true },
